@@ -98,10 +98,9 @@
 
     <div class="card">
       <fieldset>
-        <legend>5. Would you like us to let your facility know that patients are interested?</legend>
+        <legend>5. Would you like us to notify your facility that patients are interested?</legend>
         <label class="opt"><input type="radio" name="notify_facility" value="yes"> Yes, I give permission</label>
         <label class="opt"><input type="radio" name="notify_facility" value="no"> No, I'd just like to learn more</label>
-        <p class="note">We would tell the facility that patients are interested. We would not share your name or contact details with them.</p>
       </fieldset>
     </div>
 
@@ -109,16 +108,10 @@
       <span class="q">6. Your facility or healthcare center</span>
       <div class="field"><label class="f" for="facility_name">Name of facility or center</label><input type="text" id="facility_name" autocomplete="organization" maxlength="120"></div>
       <div class="field"><label class="f" for="zip">ZIP code</label><input type="text" id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="10" placeholder="75201"></div>
-      <fieldset style="margin-top:6px">
-        <legend style="font-size:16px;font-weight:500">I am a <span class="hint">(optional)</span></legend>
-        <label class="opt"><input type="radio" name="respondent" value="patient"> Patient</label>
-        <label class="opt"><input type="radio" name="respondent" value="caregiver"> Family member or caregiver</label>
-        <label class="opt"><input type="radio" name="respondent" value="other"> Other</label>
-      </fieldset>
     </div>
 
     <div class="card">
-      <span class="q">7. Want CareVoy to follow up? <span class="hint">(optional)</span></span>
+      <span class="q">7. Optional contact information if you'd like CareVoy to follow up</span>
       <div class="field"><label class="f" for="contact_name">Name</label><input type="text" id="contact_name" autocomplete="name" maxlength="80"></div>
       <div class="two">
         <div class="field"><label class="f" for="contact_phone">Phone</label><input type="tel" id="contact_phone" autocomplete="tel" maxlength="30"></div>
@@ -172,7 +165,7 @@
       loc: loc, website: $('website').value,
       interested: val('interested'), helps: vals('helps'), frequency: val('frequency'),
       facility_interest: val('facility_interest'), notify_facility: val('notify_facility') === 'yes',
-      facility_name: $('facility_name').value, zip: zip, respondent: val('respondent'),
+      facility_name: $('facility_name').value, zip: zip,
       contact_name: name, contact_phone: phone, contact_email: email, contact_consent: hasContact && $('consent').checked
     };
     var btn = $('submit'); btn.disabled = true; btn.textContent = 'Sending...';
