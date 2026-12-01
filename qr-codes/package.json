@@ -1,0 +1,9 @@
+{
+  "name": "carevoy-qr-codes",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Makes one QR code per location for the patient survey and NEMT inquiry pages",
+  "type": "module",
+  "scripts": { "make": "node make-qr-codes.mjs" },
+  "dependencies": { "qrcode": "^1.5.4" }
+}

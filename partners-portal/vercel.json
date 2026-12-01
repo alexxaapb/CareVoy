@@ -25,6 +25,14 @@
       "dest": "/estimator.html"
     },
     {
+      "src": "/survey",
+      "dest": "/patient-survey.html"
+    },
+    {
+      "src": "/nemt-inquiry",
+      "dest": "/nemt-inquiry.html"
+    },
+    {
       "src": "/admin.html",
       "dest": "/admin.html"
     },
