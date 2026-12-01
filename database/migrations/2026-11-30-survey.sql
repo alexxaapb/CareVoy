@@ -9,6 +9,8 @@ create table if not exists public.survey_responses (
   interested text not null check (interested in ('yes','maybe','no')),
   helps text[] not null default '{}',         -- what would make transportation easier
   frequency text check (frequency in ('multiple_weekly','weekly','monthly','occasionally')),
+  missed_appointment text check (missed_appointment in ('yes','sometimes','no')),   -- transportation made them late or miss an appointment
+  arranger text check (arranger in ('self','family','facility','provider')),       -- who usually arranges their rides
   facility_interest text check (facility_interest in ('yes','maybe','no')),
   notify_facility boolean not null default false,
   facility_name text,
@@ -21,3 +23,7 @@ create table if not exists public.survey_responses (
 create index if not exists survey_responses_loc_idx on public.survey_responses (loc, created_at desc);
 create index if not exists survey_responses_created_idx on public.survey_responses (created_at desc);
 alter table public.survey_responses enable row level security;
+
+-- Safe to run again: adds the two newer columns if the table was created before they existed.
+alter table public.survey_responses add column if not exists missed_appointment text check (missed_appointment in ('yes','sometimes','no'));
+alter table public.survey_responses add column if not exists arranger text check (arranger in ('self','family','facility','provider'));
