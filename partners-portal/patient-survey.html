@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Help make rides to appointments easier | CareVoy</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="A short survey about getting to your medical appointments.">
+  <link rel="icon" type="image/svg+xml" href="/carevoy-logo.svg">
+  <link rel="apple-touch-icon" href="/email-logo-mark.png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif; background: #F6F6F7; color: #060D1F; line-height: 1.5; font-size: 17px; }
+    .band { background: #060D1F; border-bottom: 3px solid #00C2A8; }
+    .band-in { max-width: 640px; margin: 0 auto; padding: 18px 16px; display: flex; align-items: center; gap: 12px; }
+    .brand-mark { width: 48px; height: 48px; border-radius: 10px; flex-shrink: 0; }
+    .brand-name { color: #fff; font-size: 20px; font-weight: 700; }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 24px 16px 56px; }
+    h1 { font-size: clamp(26px, 6vw, 34px); line-height: 1.15; letter-spacing: -0.02em; font-weight: 700; margin-bottom: 10px; }
+    .lead { font-size: 17px; color: #374151; margin-bottom: 20px; }
+    .card { background: #fff; border: 1px solid #E4E4E7; border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(6,13,31,.05); }
+    fieldset { border: 0; min-width: 0; }
+    legend, .q { font-size: 18px; font-weight: 600; margin-bottom: 12px; display: block; padding: 0; }
+    .opt { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 12px 14px; margin-bottom: 8px; border: 1.5px solid #D1D5DB; border-radius: 12px; cursor: pointer; font-size: 17px; background: #fff; }
+    .opt:hover { border-color: #060D1F; }
+    .opt input { width: 22px; height: 22px; flex-shrink: 0; accent-color: #060D1F; }
+    .opt:has(input:checked) { border-color: #060D1F; background: #F0FBF9; }
+    .opt:has(input:focus-visible), input:focus-visible, textarea:focus-visible { outline: 3px solid #00C2A8; outline-offset: 2px; }
+    label.f { display: block; font-size: 16px; font-weight: 500; margin-bottom: 6px; }
+    .hint { font-weight: 400; color: #4B5563; font-size: 14.5px; }
+    input[type=text], input[type=email], input[type=tel], textarea { width: 100%; padding: 13px 12px; border: 1.5px solid #D1D5DB; border-radius: 10px; font-size: 17px; font-family: inherit; color: #060D1F; background: #fff; }
+    textarea { min-height: 84px; resize: vertical; }
+    .field { margin-bottom: 14px; }
+    .two { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 520px) { .two { grid-template-columns: 1fr 1fr; } }
+    .btn { font-family: inherit; font-size: 18px; font-weight: 700; border-radius: 12px; padding: 15px 22px; cursor: pointer; border: 1.5px solid #060D1F; background: #060D1F; color: #fff; width: 100%; text-decoration: none; display: inline-block; text-align: center; }
+    .btn:disabled { opacity: .6; cursor: default; }
+    .btn-light { background: #fff; color: #060D1F; }
+    .err { display: none; background: #FEE2E2; color: #991B1B; border-radius: 10px; padding: 12px 14px; font-size: 15.5px; margin-bottom: 14px; }
+    .note { font-size: 14.5px; color: #4B5563; margin-top: 10px; }
+    .done { display: none; }
+    .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .msgbox { background: #F6F6F7; border: 1px solid #E4E4E7; border-radius: 12px; padding: 14px; font-size: 16px; color: #374151; margin: 12px 0; }
+    .foot { margin-top: 22px; font-size: 14px; color: #4B5563; text-align: center; }
+  </style>
+</head>
+<body>
+<div class="band"><div class="band-in"><img class="brand-mark" src="/email-logo-mark.png" alt=""><span class="brand-name">CareVoy</span></div></div>
+<main class="wrap">
+  <div id="intro">
+  <h1>Help make rides to your appointments easier</h1>
+  <p class="lead">This takes about two minutes. Your answers help show healthcare facilities that patients want simpler transportation coordination. <strong>Please do not share any medical information.</strong></p>
+  </div>
+
+  <form id="f" novalidate>
+    <div class="trap" aria-hidden="true"><label>Leave this empty <input type="text" name="website" id="website" tabindex="-1" autocomplete="off"></label></div>
+    <div class="err" id="err" role="alert"></div>
+
+    <div class="card">
+      <fieldset>
+        <legend>1. Are you interested in easier coordination of transportation to medical appointments?</legend>
+        <label class="opt"><input type="radio" name="interested" value="yes"> Yes</label>
+        <label class="opt"><input type="radio" name="interested" value="maybe"> Maybe</label>
+        <label class="opt"><input type="radio" name="interested" value="no"> No</label>
+      </fieldset>
+    </div>
+
+    <div class="card">
+      <fieldset>
+        <legend>2. What would make transportation easier? <span class="hint">(choose all that apply)</span></legend>
+        <label class="opt"><input type="checkbox" name="helps" value="scheduling"> Easier ride scheduling</label>
+        <label class="opt"><input type="checkbox" name="helps" value="pickup_communication"> Better pickup communication</label>
+        <label class="opt"><input type="checkbox" name="helps" value="recurring_rides"> Help coordinating recurring rides</label>
+        <label class="opt"><input type="checkbox" name="helps" value="ride_status"> Knowing ride status</label>
+        <label class="opt"><input type="checkbox" name="helps" value="one_place"> Having transportation information in one place</label>
+      </fieldset>
+    </div>
+
+    <div class="card">
+      <fieldset>
+        <legend>3. How often do you need medical transportation?</legend>
+        <label class="opt"><input type="radio" name="frequency" value="multiple_weekly"> Multiple times per week</label>
+        <label class="opt"><input type="radio" name="frequency" value="weekly"> Weekly</label>
+        <label class="opt"><input type="radio" name="frequency" value="monthly"> Monthly</label>
+        <label class="opt"><input type="radio" name="frequency" value="occasionally"> Occasionally</label>
+      </fieldset>
+    </div>
+
+    <div class="card">
+      <fieldset>
+        <legend>4. Would you like your healthcare facility to work with CareVoy?</legend>
+        <label class="opt"><input type="radio" name="facility_interest" value="yes"> Yes</label>
+        <label class="opt"><input type="radio" name="facility_interest" value="maybe"> Maybe</label>
+        <label class="opt"><input type="radio" name="facility_interest" value="no"> No</label>
+      </fieldset>
+    </div>
+
+    <div class="card">
+      <fieldset>
+        <legend>5. Would you like us to let your facility know that patients are interested?</legend>
+        <label class="opt"><input type="radio" name="notify_facility" value="yes"> Yes, I give permission</label>
+        <label class="opt"><input type="radio" name="notify_facility" value="no"> No, I'd just like to learn more</label>
+        <p class="note">We would tell the facility that patients are interested. We would not share your name or contact details with them.</p>
+      </fieldset>
+    </div>
+
+    <div class="card">
+      <span class="q">6. Your facility or healthcare center</span>
+      <div class="field"><label class="f" for="facility_name">Name of facility or center</label><input type="text" id="facility_name" autocomplete="organization" maxlength="120"></div>
+      <div class="field"><label class="f" for="zip">ZIP code</label><input type="text" id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="10" placeholder="75201"></div>
+      <fieldset style="margin-top:6px">
+        <legend style="font-size:16px;font-weight:500">I am a <span class="hint">(optional)</span></legend>
+        <label class="opt"><input type="radio" name="respondent" value="patient"> Patient</label>
+        <label class="opt"><input type="radio" name="respondent" value="caregiver"> Family member or caregiver</label>
+        <label class="opt"><input type="radio" name="respondent" value="other"> Other</label>
+      </fieldset>
+    </div>
+
+    <div class="card">
+      <span class="q">7. Want CareVoy to follow up? <span class="hint">(optional)</span></span>
+      <div class="field"><label class="f" for="contact_name">Name</label><input type="text" id="contact_name" autocomplete="name" maxlength="80"></div>
+      <div class="two">
+        <div class="field"><label class="f" for="contact_phone">Phone</label><input type="tel" id="contact_phone" autocomplete="tel" maxlength="30"></div>
+        <div class="field"><label class="f" for="contact_email">Email</label><input type="email" id="contact_email" autocomplete="email" maxlength="120"></div>
+      </div>
+      <label class="opt"><input type="checkbox" id="consent"> I agree that CareVoy may contact me about this. I can ask to stop at any time.</label>
+      <p class="note">Leave this section blank if you would rather not be contacted. You can still submit your answers.</p>
+    </div>
+
+    <button class="btn" type="submit" id="submit">Send my answers</button>
+  </form>
+
+  <div class="card done" id="done" tabindex="-1">
+    <h1 style="font-size:28px">Thank you!</h1>
+    <p class="lead" style="margin-bottom:8px">Your answers help show healthcare facilities that patients want simpler transportation coordination.</p>
+    <div id="helpBox">
+      <h2 style="font-size:20px;margin:18px 0 6px">Help bring CareVoy to your facility</h2>
+      <p class="note" style="margin-top:0">You can send this message to your facility's front desk, administrator, or social worker:</p>
+      <div class="msgbox" id="msg">I'd love for our facility to consider CareVoy. It helps coordinate patient rides with existing transportation providers and could make scheduling and communication easier for patients.</div>
+      <button class="btn" type="button" id="copy">Copy message</button>
+      <a class="btn btn-light" id="mail" style="margin-top:10px" href="#">Open in my email app</a>
+      <p class="note" id="copied" style="display:none">Copied. Paste it into an email or text message.</p>
+    </div>
+  </div>
+
+  <p class="foot">Questions? Email <strong>partners@carevoy.co</strong> &middot; carevoy.co</p>
+</main>
+
+<script>
+(function () {
+  var API = 'https://care-voy-api-server.vercel.app';
+  var $ = function (id) { return document.getElementById(id); };
+  var loc = (new URLSearchParams(location.search).get('loc') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60);
+  var MSG = $('msg').textContent;
+
+  function val(name) { var el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; }
+  function vals(name) { return Array.prototype.map.call(document.querySelectorAll('input[name="' + name + '"]:checked'), function (e) { return e.value; }); }
+  function showErr(m) { var e = $('err'); e.textContent = m; e.style.display = 'block'; e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+
+  $('f').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    $('err').style.display = 'none';
+    if (!val('interested')) return showErr('Please answer question 1.');
+    var name = $('contact_name').value.trim(), phone = $('contact_phone').value.trim(), email = $('contact_email').value.trim();
+    var hasContact = !!(name || phone || email);
+    if (hasContact && !$('consent').checked) return showErr('Please tick the box to let CareVoy contact you, or clear your contact details.');
+    var zip = $('zip').value.trim();
+    if (zip && !/^\d{5}(-\d{4})?$/.test(zip)) return showErr('Please enter a 5-digit ZIP code.');
+
+    var payload = {
+      loc: loc, website: $('website').value,
+      interested: val('interested'), helps: vals('helps'), frequency: val('frequency'),
+      facility_interest: val('facility_interest'), notify_facility: val('notify_facility') === 'yes',
+      facility_name: $('facility_name').value, zip: zip, respondent: val('respondent'),
+      contact_name: name, contact_phone: phone, contact_email: email, contact_consent: hasContact && $('consent').checked
+    };
+    var btn = $('submit'); btn.disabled = true; btn.textContent = 'Sending...';
+    fetch(API + '/api/public/survey-submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) {
+        if (!x.ok || !x.j.success) { btn.disabled = false; btn.textContent = 'Send my answers'; return showErr(x.j.error || 'Something went wrong. Please try again.'); }
+        $('f').style.display = 'none'; $('intro').style.display = 'none';
+        var d = $('done'); d.style.display = 'block'; d.focus(); window.scrollTo(0, 0);
+        // Only offer the "tell your facility" message to people who are interested.
+        if (payload.interested === 'no' && payload.facility_interest === 'no') $('helpBox').style.display = 'none';
+        $('mail').href = 'mailto:?subject=' + encodeURIComponent('Transportation coordination for our patients') + '&body=' + encodeURIComponent(MSG);
+      })
+      .catch(function () { btn.disabled = false; btn.textContent = 'Send my answers'; showErr('We could not reach CareVoy. Please check your connection and try again.'); });
+  });
+
+  $('copy').addEventListener('click', function () {
+    function ok() { $('copied').style.display = 'block'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(MSG).then(ok, ok); else { var t = document.createElement('textarea'); t.value = MSG; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(t); ok(); }
+  });
+})();
+</script>
+</body>
+</html>
