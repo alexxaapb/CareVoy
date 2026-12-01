@@ -3,7 +3,7 @@
 // Patient interest survey. Linked from QR codes on facility posters, patient postcards and cards
 // handed out by NEMT drivers. Every location uses the same questions; the ?loc= code in the QR
 // link tells us where the response came from.
-// body: { loc, interested, helps[], frequency, facility_interest, notify_facility,
+// body: { loc, interested, helps[], frequency, missed_appointment, arranger, facility_interest, notify_facility,
 //         facility_name, contact_name, contact_email, contact_phone, contact_consent, website }
 // "website" is a hidden trap field: real people leave it empty.
 // Resend does not sign a BAA, so the notice email NEVER contains a patient's name or contact details.
@@ -13,6 +13,8 @@ const { clean, pick, pickMany, cleanLoc, validEmail } = require('../../lib/forms
 
 const YMN = ['yes', 'maybe', 'no'];
 const HELPS = ['scheduling', 'arrival_updates', 'recurring_rides', 'one_place', 'facility_provider_comms'];
+const MISSED = ['yes', 'sometimes', 'no'];
+const ARRANGER = ['self', 'family', 'facility', 'provider'];
 const FREQ = ['multiple_weekly', 'weekly', 'monthly', 'occasionally'];
 
 module.exports = async function handler(req, res) {
@@ -49,6 +51,8 @@ module.exports = async function handler(req, res) {
       interested,
       helps: pickMany(b.helps, HELPS),
       frequency: pick(b.frequency, FREQ),
+      missed_appointment: pick(b.missed_appointment, MISSED),
+      arranger: pick(b.arranger, ARRANGER),
       facility_interest: pick(b.facility_interest, YMN),
       notify_facility: b.notify_facility === true || b.notify_facility === 'yes' || b.notify_facility === 'true',
       facility_name: clean(b.facility_name, 120) || null,

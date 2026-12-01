@@ -20,13 +20,19 @@ select coalesce(loc,'(no code)') as location,
        count(*) filter (where interested = 'yes') as interested_yes,
        count(*) filter (where facility_interest = 'yes') as want_facility_to_offer_carevoy,
        count(*) filter (where notify_facility) as ok_to_share_interest_with_facility,
+       count(*) filter (where missed_appointment in ('yes','sometimes')) as missed_or_late_for_appointment,
        count(*) filter (where contact_consent) as asked_for_follow_up
 from survey_responses group by 1 order by responses desc;
 
--- Demand by the facility people named (question 6)
+-- Demand by the facility people named (question 8)
 select lower(trim(facility_name)) as facility, count(*) as responses,
        count(*) filter (where facility_interest = 'yes') as want_carevoy
 from survey_responses where facility_name is not null group by 1 order by responses desc;
+
+-- Who arranges rides, and how often transportation caused a missed or late appointment
+select arranger, count(*) as responses,
+       round(100.0 * count(*) filter (where missed_appointment in ('yes','sometimes')) / nullif(count(*) filter (where missed_appointment is not null),0)) as pct_missed_or_late
+from survey_responses group by 1 order by responses desc;
 
 -- People who asked to be contacted
 select created_at, loc, facility_name, contact_name, contact_phone, contact_email

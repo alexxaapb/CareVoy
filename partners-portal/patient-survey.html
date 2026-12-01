@@ -89,7 +89,26 @@
 
     <div class="card">
       <fieldset>
-        <legend>4. Would you like your healthcare facility to offer CareVoy to help coordinate transportation?</legend>
+        <legend>4. Has transportation ever made you late for, or miss, a medical appointment?</legend>
+        <label class="opt"><input type="radio" name="missed_appointment" value="yes"> Yes</label>
+        <label class="opt"><input type="radio" name="missed_appointment" value="sometimes"> Sometimes</label>
+        <label class="opt"><input type="radio" name="missed_appointment" value="no"> No</label>
+      </fieldset>
+    </div>
+
+    <div class="card">
+      <fieldset>
+        <legend>5. Who usually arranges your rides?</legend>
+        <label class="opt"><input type="radio" name="arranger" value="self"> I do</label>
+        <label class="opt"><input type="radio" name="arranger" value="family"> A family member or caregiver</label>
+        <label class="opt"><input type="radio" name="arranger" value="facility"> Facility staff</label>
+        <label class="opt"><input type="radio" name="arranger" value="provider"> A transportation provider</label>
+      </fieldset>
+    </div>
+
+    <div class="card">
+      <fieldset>
+        <legend>6. Would you like your healthcare facility to offer CareVoy to help coordinate transportation?</legend>
         <label class="opt"><input type="radio" name="facility_interest" value="yes"> Yes</label>
         <label class="opt"><input type="radio" name="facility_interest" value="maybe"> Maybe</label>
         <label class="opt"><input type="radio" name="facility_interest" value="no"> No</label>
@@ -98,19 +117,19 @@
 
     <div class="card">
       <fieldset>
-        <legend>5. Would you give CareVoy permission to share your interest with your healthcare facility?</legend>
+        <legend>7. Would you give CareVoy permission to share your interest with your healthcare facility?</legend>
         <label class="opt"><input type="radio" name="notify_facility" value="yes"> Yes</label>
         <label class="opt"><input type="radio" name="notify_facility" value="no"> No</label>
       </fieldset>
     </div>
 
     <div class="card">
-      <label class="q" for="facility_name">6. Facility name or location</label>
+      <label class="q" for="facility_name">8. Facility name or location</label>
       <input type="text" id="facility_name" autocomplete="organization" maxlength="120">
     </div>
 
     <div class="card">
-      <span class="q">7. Optional contact information, if you'd like a follow-up</span>
+      <span class="q">9. Optional contact information, if you'd like a follow-up</span>
       <div class="field"><label class="f" for="contact_name">Name</label><input type="text" id="contact_name" autocomplete="name" maxlength="80"></div>
       <div class="two">
         <div class="field"><label class="f" for="contact_phone">Phone</label><input type="tel" id="contact_phone" autocomplete="tel" maxlength="30"></div>
@@ -161,6 +180,7 @@
     var payload = {
       loc: loc, website: $('website').value,
       interested: val('interested'), helps: vals('helps'), frequency: val('frequency'),
+      missed_appointment: val('missed_appointment'), arranger: val('arranger'),
       facility_interest: val('facility_interest'), notify_facility: val('notify_facility') === 'yes',
       facility_name: $('facility_name').value,
       contact_name: name, contact_phone: phone, contact_email: email, contact_consent: hasContact && $('consent').checked
