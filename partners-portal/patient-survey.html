@@ -59,7 +59,7 @@
 
     <div class="card">
       <fieldset>
-        <legend>1. Are you interested in easier coordination of transportation to medical appointments?</legend>
+        <legend>1. Would easier coordination of medical transportation be valuable to you?</legend>
         <label class="opt"><input type="radio" name="interested" value="yes"> Yes</label>
         <label class="opt"><input type="radio" name="interested" value="maybe"> Maybe</label>
         <label class="opt"><input type="radio" name="interested" value="no"> No</label>
@@ -68,18 +68,18 @@
 
     <div class="card">
       <fieldset>
-        <legend>2. What would make transportation easier? <span class="hint">(choose all that apply)</span></legend>
-        <label class="opt"><input type="checkbox" name="helps" value="scheduling"> Easier ride scheduling</label>
-        <label class="opt"><input type="checkbox" name="helps" value="pickup_communication"> Better pickup communication</label>
-        <label class="opt"><input type="checkbox" name="helps" value="recurring_rides"> Help coordinating recurring rides</label>
-        <label class="opt"><input type="checkbox" name="helps" value="ride_status"> Knowing ride status</label>
-        <label class="opt"><input type="checkbox" name="helps" value="one_place"> Having transportation information in one place</label>
+        <legend>2. What would make arranging rides easier? <span class="hint">(choose all that apply)</span></legend>
+        <label class="opt"><input type="checkbox" name="helps" value="scheduling"> Easier scheduling</label>
+        <label class="opt"><input type="checkbox" name="helps" value="arrival_updates"> Better pickup and arrival updates</label>
+        <label class="opt"><input type="checkbox" name="helps" value="recurring_rides"> Easier coordination of recurring rides</label>
+        <label class="opt"><input type="checkbox" name="helps" value="one_place"> Having ride information in one place</label>
+        <label class="opt"><input type="checkbox" name="helps" value="facility_provider_comms"> Better communication between my facility and transportation provider</label>
       </fieldset>
     </div>
 
     <div class="card">
       <fieldset>
-        <legend>3. How often do you need medical transportation?</legend>
+        <legend>3. How often do you use transportation for medical appointments?</legend>
         <label class="opt"><input type="radio" name="frequency" value="multiple_weekly"> Multiple times per week</label>
         <label class="opt"><input type="radio" name="frequency" value="weekly"> Weekly</label>
         <label class="opt"><input type="radio" name="frequency" value="monthly"> Monthly</label>
@@ -89,7 +89,7 @@
 
     <div class="card">
       <fieldset>
-        <legend>4. Would you like your healthcare facility to work with CareVoy?</legend>
+        <legend>4. Would you like your healthcare facility to offer CareVoy to help coordinate transportation?</legend>
         <label class="opt"><input type="radio" name="facility_interest" value="yes"> Yes</label>
         <label class="opt"><input type="radio" name="facility_interest" value="maybe"> Maybe</label>
         <label class="opt"><input type="radio" name="facility_interest" value="no"> No</label>
@@ -98,20 +98,19 @@
 
     <div class="card">
       <fieldset>
-        <legend>5. Would you like us to notify your facility that patients are interested?</legend>
-        <label class="opt"><input type="radio" name="notify_facility" value="yes"> Yes, I give permission</label>
-        <label class="opt"><input type="radio" name="notify_facility" value="no"> No, I'd just like to learn more</label>
+        <legend>5. Would you give CareVoy permission to share your interest with your healthcare facility?</legend>
+        <label class="opt"><input type="radio" name="notify_facility" value="yes"> Yes</label>
+        <label class="opt"><input type="radio" name="notify_facility" value="no"> No</label>
       </fieldset>
     </div>
 
     <div class="card">
-      <span class="q">6. Your facility or healthcare center</span>
-      <div class="field"><label class="f" for="facility_name">Name of facility or center</label><input type="text" id="facility_name" autocomplete="organization" maxlength="120"></div>
-      <div class="field"><label class="f" for="zip">ZIP code</label><input type="text" id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="10" placeholder="75201"></div>
+      <label class="q" for="facility_name">6. Facility name or location</label>
+      <input type="text" id="facility_name" autocomplete="organization" maxlength="120">
     </div>
 
     <div class="card">
-      <span class="q">7. Optional contact information if you'd like CareVoy to follow up</span>
+      <span class="q">7. Optional contact information, if you'd like a follow-up</span>
       <div class="field"><label class="f" for="contact_name">Name</label><input type="text" id="contact_name" autocomplete="name" maxlength="80"></div>
       <div class="two">
         <div class="field"><label class="f" for="contact_phone">Phone</label><input type="tel" id="contact_phone" autocomplete="tel" maxlength="30"></div>
@@ -158,14 +157,12 @@
     var name = $('contact_name').value.trim(), phone = $('contact_phone').value.trim(), email = $('contact_email').value.trim();
     var hasContact = !!(name || phone || email);
     if (hasContact && !$('consent').checked) return showErr('Please tick the box to let CareVoy contact you, or clear your contact details.');
-    var zip = $('zip').value.trim();
-    if (zip && !/^\d{5}(-\d{4})?$/.test(zip)) return showErr('Please enter a 5-digit ZIP code.');
 
     var payload = {
       loc: loc, website: $('website').value,
       interested: val('interested'), helps: vals('helps'), frequency: val('frequency'),
       facility_interest: val('facility_interest'), notify_facility: val('notify_facility') === 'yes',
-      facility_name: $('facility_name').value, zip: zip,
+      facility_name: $('facility_name').value,
       contact_name: name, contact_phone: phone, contact_email: email, contact_consent: hasContact && $('consent').checked
     };
     var btn = $('submit'); btn.disabled = true; btn.textContent = 'Sending...';

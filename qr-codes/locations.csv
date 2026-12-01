@@ -1,9 +1,9 @@
-code,form,label
-dialysis-poster,survey,Dialysis center poster
-nursing-home-poster,survey,Nursing home poster
-assisted-living-poster,survey,Assisted living poster
-senior-center-poster,survey,Senior center poster
-facility-postcard,survey,Facility postcard
-caregiver-card,survey,Family and caregiver card
-nemt-driver-card,survey,Patient card handed out by NEMT drivers
-nemt-postcard,nemt-inquiry,NEMT business postcard
+code,label
+dialysis-poster,Dialysis center poster
+nursing-home-poster,Nursing home poster
+assisted-living-poster,Assisted living poster
+senior-center-poster,Senior center poster
+facility-postcard,Facility postcard
+caregiver-card,Family and caregiver card
+nemt-driver-card,Card handed out by NEMT partner drivers
+nemt-postcard,NEMT business postcard
