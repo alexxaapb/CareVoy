@@ -521,14 +521,6 @@
     }
     function applyFacilityType() {
       var senior = isSeniorLiving();
-      document.getElementById('subText').textContent = senior
-        ? "Tell us about your facility and create your login. We'll email your recommended plan and pricing within one business day."
-        : !val('facilityType') ? "Tell us about your facility and create your login. We'll recommend a plan based on your answers."
-        : "Tell us about your facility and create your login. After you sign in you'll see the plan we recommend and can start right away.";
-      document.getElementById('noteText').textContent = senior
-        ? 'Registration is free. No payment is taken here and you are not obligated to subscribe. We will email your recommended plan before anything is due.'
-        : !val('facilityType') ? 'Registration is free. No payment is taken here and you are not obligated to subscribe.'
-        : 'Registration is free. No payment is taken here and you are not obligated to subscribe. You\'ll see your recommended plan when you sign in.';
       document.getElementById('seniorQs').hidden = !senior;
       document.getElementById('standardQs').hidden = senior;
       document.getElementById('ehrReq').hidden = senior;
