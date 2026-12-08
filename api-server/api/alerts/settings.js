@@ -2,6 +2,7 @@
 // Coordinator alert settings.
 //  GET  /api/alerts/settings              -> current settings (links are masked)
 //  POST /api/alerts/settings  { slack_webhook_url, teams_webhook_url, alert_email, events[] }  (empty string clears one)
+//  POST /api/alerts/settings  { family_notifications_enabled: true|false }  (authorized family ride messages; off by default)
 //  POST /api/alerts/settings  { test: true }  -> sends a test message to every saved channel
 const { getCaller, adminClient } = require('../../lib/security');
 const { EVENTS, validWebhook, sendToChannels } = require('../../lib/alerts');
@@ -25,6 +26,7 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({
         slack: mask(cur && cur.slack_webhook_url), teams: mask(cur && cur.teams_webhook_url),
         alert_email: (cur && cur.alert_email) || '',
+        family_notifications_enabled: !!(cur && cur.family_notifications_enabled),
         events: (cur && cur.events) || Object.keys(EVENTS),
         available_events: Object.keys(EVENTS).map((k) => ({ key: k, label: EVENTS[k].label })),
       });
@@ -55,6 +57,7 @@ module.exports = async function handler(req, res) {
       row.alert_email = v || null;
     }
     if (Array.isArray(b.events)) row.events = b.events.filter((e) => EVENTS[e]);
+    if (typeof b.family_notifications_enabled === 'boolean') row.family_notifications_enabled = b.family_notifications_enabled;
 
     const { error } = await sb.from('facility_alerts').upsert(row);
     if (error) return res.status(500).json({ error: 'Could not save alert settings.' });
