@@ -1068,6 +1068,40 @@
     } catch(e) { showToast('Could not delete facilities', 'err'); }
   }
 
+  // Senior living signup answers + (assisted living only) the proposed pricing guide, as [label, html] rows.
+  // Everything shown is escaped; these answers come from a public form.
+  window.cvSeniorRows = function(intake, facilityType) {
+    var sl = (intake || {}).senior_living;
+    if (!sl) return [];
+    var L = {
+      residents: { under_25: 'Under 25', '25_49': '25-49', '50_99': '50-99', '100_199': '100-199', '200_plus': '200+', not_sure: 'Not sure' },
+      fleet: { yes: 'Yes', no: 'No', not_sure: 'Not sure' },
+      radius: { under_5: 'Under 5 miles', '5_15': '5-15 miles', '15_30': '15-30 miles', '30_plus': '30+ miles', no_service: "Doesn't provide rides", not_sure: 'Not sure' },
+      freq: { daily: 'Daily', several_week: 'Several times a week', weekly: 'About once a week', few_month: 'A few times a month', rarely: 'Rarely or never', not_sure: 'Not sure' },
+      reasons: { recurring_treatment: 'Dialysis or recurring treatment', specialist: 'Specialist appointments', wheelchair: 'Wheelchair or stretcher needs', no_vehicle_driver: 'Own vehicle or driver unavailable', after_hours: 'Evenings or weekends', long_distance: 'Long distance', other: 'Other' },
+      challenges: { booking: 'Booking rides', late_no_show: 'Late or no-show drivers', staff_time: 'Staff time on phone calls', tracking: 'Tracking and confirming rides', billing: 'Billing and payment', family_comms: 'Updating families', other: 'Other' }
+    };
+    function E(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+    function one(map, v) { return v ? E(map[v] || v) : ''; }
+    function many(map, arr) { return (Array.isArray(arr) ? arr : []).map(function(v){ return E(map[v] || v); }).join(', '); }
+    var rows = [
+      ['Residents', one(L.residents, sl.residents)],
+      ['Own Fleet', one(L.fleet, sl.own_fleet)],
+      ['Service Radius', one(L.radius, sl.service_radius)],
+      ['Outside NEMT Use', one(L.freq, sl.nemt_frequency)],
+      ['Reasons for Outside Rides', many(L.reasons, sl.reasons)],
+      ['Coordination Challenges', many(L.challenges, sl.challenges)]
+    ];
+    if (facilityType === 'assisted_living') {
+      var band = (intake || {}).patient_volume;
+      var review = !band || band === 'not_sure' ? 'Ride volume not provided' :
+        (band === 'up_to_75' ? 'Estimated within 75 rides/mo' : 'Estimated above 75 rides/mo: review usage');
+      rows.push(['Proposed Pricing', 'Starter $299-$399/mo &middot; Plus $499-$599/mo &middot; Full Coordination $899/mo<br><span style="font-size:11px;color:#6B7280">Admin guide only. Not in Stripe and not shown to the facility.</span>']);
+      rows.push(['Usage Review', E(review) + '<br><span style="font-size:11px;color:#6B7280">75 rides is an internal review threshold, not a customer quota.</span>']);
+    }
+    return rows;
+  };
+
   function showFacilityProfile(idx) {
     var data = window._allFacilities[idx];
     if (!data) return;
@@ -1081,7 +1115,8 @@
       [["Locations", it.locations], ["EHR System", it.ehr], ["Patient Volume", it.patient_volume],
        ["Ride Frequency", it.ride_frequency], ["Payment Type", it.payment_type],
        ["Current Process", it.current_process], ["Pain Point", it.pain_point], ["Contact Title", it.contact_title]
-      ].forEach(function(x){ fields.push(x); }); })();
+      ].forEach(function(x){ fields.push(x); });
+      window.cvSeniorRows(it, data.facility_type).forEach(function(x){ fields.push(x); }); })();
     var rows = fields.filter(function(f){return f[1];}).map(function(f) {
       return '<div style="display:flex;padding:10px 0;border-bottom:1px solid #F3F4F6">' +
         '<div style="width:140px;font-size:12px;color:#6B7280;flex-shrink:0">' + f[0] + '</div>' +
@@ -1924,6 +1959,7 @@ function closeCVRideDetail() { document.getElementById('cvRideDetailModal').styl
         ["Current Process", intake.current_process], ["Pain Point", intake.pain_point],
         ["Contact Title", intake.contact_title], ["Contact Phone", intake.contact_phone],
       ];
+      if (window.cvSeniorRows) window.cvSeniorRows(intake, data.facility_type).forEach(function(x){ fields.push(x); });
     }
     var rows = fields.filter(function(f){return f[1];}).map(function(f) {
       return '<div style="display:flex;padding:10px 0;border-bottom:1px solid #FFFFFF">' +
