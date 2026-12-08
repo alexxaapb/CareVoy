@@ -17,4 +17,17 @@ function tierForBand(band) {
 }
 // Name of the Stripe Billing Meter that counts overage rides (create it once in Stripe).
 const METER_EVENT_NAME = process.env.STRIPE_METER_EVENT_NAME || 'overage_rides';
-module.exports = { PLANS, tierForBand, METER_EVENT_NAME };
+
+// Long-term care (assisted living, memory care, senior living, skilled nursing) has its own flat monthly
+// plans. No ride quota and no overage: ~75 rides/month is only an internal usage-review flag. Each plan has its
+// own Stripe price (price_env). Enterprise is custom (from $4,499) and is never sold online.
+// The qualification guidelines are internal: they help pick a plan, they are not limits or feature promises.
+const LTC_TYPES = ['assisted_living', 'memory_care', 'senior_living', 'skilled_nursing'];
+const LTC_PLANS = {
+  starter:      { label: 'Starter',      rank: 1, price: 349,  cents: 34900,  rides: null, price_env: 'STRIPE_PRICE_LTC_STARTER' },
+  plus:         { label: 'Plus',         rank: 2, price: 549,  cents: 54900,  rides: null, price_env: 'STRIPE_PRICE_LTC_PLUS' },
+  essential:    { label: 'Essential',    rank: 3, price: 899,  cents: 89900,  rides: null, price_env: 'STRIPE_PRICE_LTC_ESSENTIAL' },
+  professional: { label: 'Professional', rank: 4, price: 1999, cents: 199900, rides: null, price_env: 'STRIPE_PRICE_LTC_PROFESSIONAL' },
+  enterprise:   { label: 'Enterprise',   rank: 5, custom: true, min_price: 4499 },
+};
+module.exports = { PLANS, LTC_PLANS, LTC_TYPES, tierForBand, METER_EVENT_NAME };

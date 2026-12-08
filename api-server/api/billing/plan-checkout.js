@@ -1,11 +1,11 @@
 'use strict';
-// POST /api/billing/plan-checkout   body: { tier: 'starter'|'essential'|'professional', accept_terms: true }
+// POST /api/billing/plan-checkout   body: { tier: 'starter'|'essential'|'professional' (long-term care: the recommended tier), accept_terms: true }
 // For a facility that signed up on its own and has not paid yet. Records that they accepted the
 // terms, then starts a Stripe Checkout subscription for the plan. The portal opens when Stripe tells
 // us (webhook) that the payment went through.
 const Stripe = require('stripe');
 const { getCaller, adminClient } = require('../../lib/security');
-const { PLANS } = require('../../lib/plans');
+const { PLANS, LTC_PLANS } = require('../../lib/plans');
 const { loadBilling } = require('../../lib/billing');
 
 module.exports = async function handler(req, res) {
@@ -19,14 +19,22 @@ module.exports = async function handler(req, res) {
     const hid = caller && caller.coordinator && caller.coordinator.hospital_id;
     if (!hid) return res.status(403).json({ error: 'Only facility coordinators can choose a plan' });
 
-    const tier = req.body && req.body.tier;
-    const plan = PLANS[tier];
-    if (!plan) return res.status(400).json({ error: 'Please choose a plan' });
     if (!(req.body && req.body.accept_terms === true)) return res.status(400).json({ error: 'Please accept the terms to continue' });
 
     const billing = await loadBilling(null, hid);
     if (!billing.signup || !billing.signup.needs_plan) return res.status(409).json({ error: 'Your plan is already set up' });
-    if (billing.signup.plan_by_email) return res.status(403).json({ error: 'We will email your recommended plan. Questions? Email partners@carevoy.co.' });
+    // Long-term care facilities can only pay for the plan our team recommended to them (same plan, same price).
+    const ltc = billing.signup.plan_set === 'ltc';
+    let tier = req.body && req.body.tier, plan;
+    if (ltc) {
+      const ag = billing.signup.agreed_plan;
+      if (!ag) return res.status(403).json({ error: 'We will email your recommended plan. Questions? Email partners@carevoy.co.' });
+      if (tier && tier !== ag.tier) return res.status(400).json({ error: 'Please use the plan we recommended for you' });
+      tier = ag.tier; plan = LTC_PLANS[tier];
+    } else {
+      plan = PLANS[tier];
+    }
+    if (!plan) return res.status(400).json({ error: 'Please choose a plan' });
 
     const priceId = process.env[plan.price_env];
     if (!process.env.STRIPE_SECRET_KEY || !priceId) {
@@ -54,8 +62,9 @@ module.exports = async function handler(req, res) {
 
     const lineItems = [{ price: priceId, quantity: 1 }];
     // Essential and Professional also get the pay-per-ride overage price (metered, billed in arrears).
-    if (plan.overage_env && process.env[plan.overage_env]) lineItems.push({ price: process.env[plan.overage_env] });
+    if (!ltc && plan.overage_env && process.env[plan.overage_env]) lineItems.push({ price: process.env[plan.overage_env] });
     const meta = { hospital_id: hid, tier, kind: 'plan' };
+    if (ltc) meta.plan_set = 'ltc';
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       customer: customerId,

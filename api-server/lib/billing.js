@@ -6,9 +6,9 @@
 // add-on locking stays OFF until ENFORCE_ADDONS=true is set in Vercel.
 
 const { adminClient } = require('./security');
-const { PLANS, tierForBand } = require('./plans');
+const { PLANS, LTC_PLANS, tierForBand } = require('./plans');
 
-const TIER_LABELS = { starter: 'Starter', essential: 'Essential', professional: 'Professional' };
+const TIER_LABELS = { starter: 'Starter', plus: 'Plus', essential: 'Essential', professional: 'Professional', enterprise: 'Enterprise' };
 
 // Add-ons a facility can buy. price_env names the Vercel setting that holds the
 // Stripe price id; with no price id set, the add-on cannot be bought online.
@@ -88,8 +88,19 @@ async function loadBilling(sb, hospitalId) {
   const signup = { needs_plan: needsPlan };
   // Senior living: no plans or prices on screen. The team reviews their answers and emails a recommended
   // plan, then activates the account.
-  if (needsPlan && intake.senior_living) {
-    signup.plan_by_email = true;
+  const isLtc = !!intake.senior_living;
+  if (needsPlan && isLtc) {
+    signup.plan_set = 'ltc';
+    // Once the team has emailed a recommended plan, the facility sees only that plan to agree to and pay for.
+    const rp = intake.recommended_plan;
+    const lp = rp && LTC_PLANS[rp.tier];
+    if (lp && !lp.custom) {
+      signup.agreed_plan = { tier: rp.tier, label: lp.label, price: lp.price,
+        can_buy: !!process.env.STRIPE_SECRET_KEY && !!process.env[lp.price_env] };
+    } else {
+      signup.plan_by_email = true;
+      if (lp && lp.custom) signup.custom_plan = true;
+    }
   } else if (needsPlan) {
     signup.recommended = recommended;
     signup.plans = Object.keys(PLANS).map((k) => ({
@@ -97,8 +108,20 @@ async function loadBilling(sb, hospitalId) {
       best_for: PLANS[k].best_for, can_buy: !!process.env.STRIPE_SECRET_KEY && !!process.env[PLANS[k].price_env],
     }));
   }
+  // Long-term care facilities can upgrade themselves but not downgrade (downgrades go through our team).
+  let upgrade = null;
+  if (isLtc && activeSub && LTC_PLANS[tier]) {
+    const cur = LTC_PLANS[tier];
+    upgrade = { options: Object.keys(LTC_PLANS).filter((k) => LTC_PLANS[k].rank > cur.rank).map((k) => {
+      const p = LTC_PLANS[k];
+      return p.custom ? { tier: k, label: p.label, custom: true, from_price: p.min_price }
+        : { tier: k, label: p.label, price: p.price, can_buy: !!process.env.STRIPE_SECRET_KEY && !!process.env[p.price_env] };
+    }) };
+  }
   return {
     signup,
+    plan_set: isLtc ? 'ltc' : 'standard',
+    upgrade,
     facility: hospital.name || '',
     plan: { tier, label: TIER_LABELS[tier] || (tier.charAt(0).toUpperCase() + tier.slice(1)) },
     subscription_status: bill ? bill.subscription_status || null : null,
