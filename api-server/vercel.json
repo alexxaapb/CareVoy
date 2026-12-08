@@ -22,6 +22,7 @@
     { "path": "/api/cron/ride-reminders", "schedule": "10 * * * *" },
     { "path": "/api/cron/patient-no-response", "schedule": "30 13 * * *" },
     { "path": "/api/cron/estimator-followup", "schedule": "0 15 * * *" },
-    { "path": "/api/cron/report-overage", "schedule": "45 * * * *" }
+    { "path": "/api/cron/report-overage", "schedule": "45 * * * *" },
+    { "path": "/api/cron/family-notifications", "schedule": "*/5 * * * *" }
   ]
 }

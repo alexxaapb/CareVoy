@@ -632,6 +632,70 @@
   </div>
 </div>
 
+<!-- ── RESIDENT TRANSPORTATION PROFILE MODAL ── -->
+<div class="scrim" id="residentModal" role="dialog" aria-modal="true" aria-labelledby="rpTitle">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-title" id="rpTitle">Transportation profile</div>
+    <div class="modal-sub" id="rpSub">Saved once, used for every ride we book for this person.</div>
+
+    <fieldset style="border:none;padding:0;margin:0 0 14px">
+      <legend class="form-label">Mobility</legend>
+      <div style="display:flex;flex-wrap:wrap;gap:14px">
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" id="rpMobWheelchair"> Wheelchair</label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" id="rpMobStretcher"> Stretcher</label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" id="rpMobWalker"> Walker</label>
+      </div>
+    </fieldset>
+    <div class="form-group"><label class="form-label" for="rpVehicle">Vehicle needed</label>
+      <select class="form-input" id="rpVehicle"><option value="">No requirement</option><option value="standard">Standard car</option><option value="wheelchair_van">Wheelchair-accessible van</option><option value="stretcher">Stretcher vehicle</option><option value="any">Any vehicle</option></select></div>
+    <div class="form-group"><label class="form-label" for="rpProvider">Preferred transportation provider</label>
+      <select class="form-input" id="rpProvider"><option value="">No preference</option></select>
+      <div style="font-size:11px;color:#6B7280;margin-top:4px">A preference, not a guarantee. If they can't take the ride, another partner can.</div></div>
+    <div class="form-group"><label class="form-label" for="rpCompanion">Companion or escort</label>
+      <select class="form-input" id="rpCompanion"><option value="">Not specified</option><option value="none">None needed</option><option value="companion_allowed">Companion may ride along</option><option value="companion_required">Companion required</option><option value="escort_required">Escort required (door to door)</option></select></div>
+    <div class="form-group"><label class="form-label" for="rpEscortNotes">Escort or companion notes</label>
+      <input class="form-input" id="rpEscortNotes" maxlength="300" placeholder="For example: a staff member rides with them"></div>
+    <div class="form-group"><label class="form-label" for="rpPickup">Pickup instructions</label>
+      <textarea class="form-input" id="rpPickup" rows="2" maxlength="500" placeholder="For example: meet at the side door, ask for the nurse station on 2"></textarea></div>
+    <div class="form-group"><label class="form-label" for="rpPrefs">Transportation preferences</label>
+      <textarea class="form-input" id="rpPrefs" rows="2" maxlength="500" placeholder="For example: mornings only, front seat, needs extra time"></textarea></div>
+
+    <div style="border-top:1px solid #E4E4E7;margin:18px 0 14px;padding-top:16px">
+      <div style="font-size:15px;font-weight:600;color:#060D1F">Authorized family and caregiver contacts</div>
+      <div style="font-size:12px;color:#6B6F76;margin:4px 0 10px">These people get ride updates only after you record that they agreed. They can opt out any time from the link in each email.</div>
+      <div id="rpFamilyState" style="font-size:12px;margin-bottom:10px" role="status"></div>
+      <div id="rpContacts"></div>
+      <div id="rpContactForm" style="background:#F8F8F9;border:1px solid #E4E4E7;border-radius:12px;padding:14px;margin-top:10px">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px" id="rpContactFormTitle">Add a contact</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+          <div><label class="form-label" for="rcName">Name <span aria-hidden="true">*</span></label><input class="form-input" id="rcName" maxlength="120" autocomplete="off"></div>
+          <div><label class="form-label" for="rcRel">Relationship</label><input class="form-input" id="rcRel" maxlength="60" placeholder="Daughter, son, caregiver"></div>
+          <div><label class="form-label" for="rcEmail">Email</label><input class="form-input" id="rcEmail" type="email" autocomplete="off"></div>
+          <div><label class="form-label" for="rcPhone">Phone (for texts)</label><input class="form-input" id="rcPhone" type="tel" autocomplete="off"></div>
+        </div>
+        <div class="form-group" style="margin-top:10px"><label class="form-label" for="rcChannel">Notify by</label>
+          <select class="form-input" id="rcChannel" style="max-width:220px"><option value="email">Email</option><option value="sms">Text message</option><option value="both">Email and text</option></select></div>
+        <fieldset style="border:none;padding:0;margin:0 0 10px"><legend class="form-label">Send updates about</legend>
+          <label style="display:flex;gap:8px;align-items:center;font-size:13px;padding:3px 0"><input type="checkbox" id="rcConfirm" checked> Ride confirmation</label>
+          <label style="display:flex;gap:8px;align-items:center;font-size:13px;padding:3px 0"><input type="checkbox" id="rcPickup" checked> Provider assigned and pickup updates</label>
+          <label style="display:flex;gap:8px;align-items:center;font-size:13px;padding:3px 0"><input type="checkbox" id="rcDone" checked> Ride status and completion</label>
+        </fieldset>
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5"><input type="checkbox" id="rcConsent" style="margin-top:3px"> <span>I confirm this resident, or their legal representative, agreed to share ride updates with this person. Messages include the resident's first name and pickup time only.</span></label>
+        <div class="form-group" style="margin-top:8px"><label class="form-label" for="rcMethod">How was consent given?</label>
+          <select class="form-input" id="rcMethod" style="max-width:220px"><option value="verbal">Verbally</option><option value="written">In writing</option><option value="electronic">Electronically</option></select></div>
+        <div id="rcError" class="form-error" role="alert"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-navy" id="rcSave" onclick="saveContact()">Add contact</button><button class="btn btn-ghost" id="rcCancel" style="display:none" onclick="resetContactForm()">Cancel edit</button></div>
+      </div>
+    </div>
+
+    <div id="rpError" class="form-error" role="alert"></div>
+    <div class="modal-foot" style="display:flex;justify-content:flex-end;gap:10px">
+      <button class="btn btn-ghost btn-lg" style="padding:10px 18px" onclick="closeResidentProfile()">Close</button>
+      <button class="btn btn-navy btn-lg" style="padding:10px 28px" id="rpSave" onclick="saveResidentProfile()">Save profile</button>
+    </div>
+  </div>
+</div>
+
 <!-- ── CSV UPLOAD MODAL ── -->
 <div class="scrim" id="uploadModal">
   <div class="modal">
@@ -789,6 +853,7 @@ async function init() {
     document.getElementById('topSub').textContent = hospitalInfo ? hospitalInfo.name : '';
     document.getElementById('sidebarFacility').textContent = hospitalInfo ? hospitalInfo.name : '';
     loadConnPanel();
+    loadResidents();
     checkPlanGate();
 
     // Settings populate
@@ -1005,6 +1070,7 @@ function rideRow(r, cols, selectable, tab) {
   var actionBtn = isPending
     ? '<button class="btn btn-navy" onclick="sendReminder(event,\'' + r.id + '\')">Remind</button> <button class="btn btn-ghost" style="color:#D92D20;border:1px solid #F0BCB5" onclick="cancelRide(event,\'' + r.id + '\')">Cancel</button>'
     : '<button class="btn btn-ghost" onclick="openDrawer(\'' + r.id + '\')">View</button>';
+  if (tab === 'patients') actionBtn = '<button class="btn btn-ghost" aria-label="Transportation profile for ' + escQ(r.patient_name || 'patient') + '" onclick="openResidentProfile(event,\'' + r.id + '\')">Profile</button> ' + actionBtn;
   var checkboxCell = selectable
     ? '<div class="td" onclick="event.stopPropagation()"><input type="checkbox" class="row-select" data-id="' + r.id + '" onchange="toggleRowSelect(\'' + r.id + '\',\'' + tab + '\')" style="width:15px;height:15px;accent-color:#060D1F;cursor:pointer"></div>'
     : '';
@@ -1365,6 +1431,7 @@ function fillExistingPatient() {
   var parts = fullName.trim().split(/\s+/);
   var first = parts[0] || '';
   var last  = parts.slice(1).join(' ') || '';
+  applyResidentDefaults(opt.value);
   // Previously booked by a caregiver: switch to caregiver mode and fill their details too
   if (opt.dataset.caregiver) {
     setBookingFor('caregiver');
@@ -1579,6 +1646,7 @@ async function submitAddPatient() {
         payment_responsibility: document.getElementById('paymentResp').value || 'self_pay',
         mobility_needs: (function(){ var m = []; if (document.getElementById('optWheelchair') && document.getElementById('optWheelchair').checked) m.push('wheelchair'); if (document.getElementById('optStretcher') && document.getElementById('optStretcher').checked) m.push('stretcher'); return m.length ? m.join(',') : null; })(),
         companion_requested: !!(document.getElementById('optCompanion') && document.getElementById('optCompanion').checked),
+        ...residentRideFields(patEmail),
         pickup_address: isPre ? null : facilityAddr,
         dropoff_address: isPre ? facilityAddr : null,
         is_recurring: !!recurringSeriesId,
@@ -2135,6 +2203,198 @@ async function devRemoveWebhook() {
   try { await devCall({ action: 'remove_webhook' }); showToast('Webhook removed'); loadDevPanel(); } catch (e) { showToast(e.message, 'error'); }
 }
 
+// ── Resident transportation profiles ───────────────────────
+// A resident is a facility-managed row in the existing patients table (managed_by_hospital_id). Rides link to it
+// with rides.resident_id. The page matches people the same way the rest of this portal does: by contact email.
+var residentsByEmail = {}, residentsById = {}, _res = null, _providers = null, _editContactId = null;
+function escQ(s) { return esc(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+async function loadResidents() {
+  if (!coordInfo || !coordInfo.hospital_id) return;
+  try {
+    var r = await fetch(SUPA + '/rest/v1/patients?managed_by_hospital_id=eq.' + coordInfo.hospital_id + '&select=*&limit=1000', { headers: H });
+    var d = await r.json();
+    residentsByEmail = {}; residentsById = {};
+    (Array.isArray(d) ? d : []).forEach(function(p) { residentsById[p.id] = p; if (p.email) residentsByEmail[p.email.toLowerCase()] = p; });
+  } catch (e) { /* profiles are optional; the portal works without them */ }
+}
+function residentRideFields(email) {
+  var rec = email ? residentsByEmail[String(email).toLowerCase()] : null;
+  if (!rec) return {};
+  return { resident_id: rec.id, pickup_instructions: rec.pickup_instructions || null, escort_required: rec.companion_requirement === 'escort_required', preferred_nemt_partner_id: rec.preferred_nemt_partner_id || null };
+}
+function applyResidentDefaults(email) {
+  var rec = email ? residentsByEmail[String(email).toLowerCase()] : null;
+  if (!rec) return;
+  var mob = String(rec.default_mobility_needs || '').toLowerCase();
+  var w = document.getElementById('optWheelchair'), s = document.getElementById('optStretcher'), cp = document.getElementById('optCompanion');
+  if (w) w.checked = mob.indexOf('wheelchair') > -1;
+  if (s) s.checked = mob.indexOf('stretcher') > -1;
+  if (cp) cp.checked = rec.companion_requirement === 'companion_required' || rec.companion_requirement === 'escort_required';
+}
+async function openResidentProfile(evt, rideId) {
+  if (evt) evt.stopPropagation();
+  var r = allRides.find(function(x) { return x.id === rideId; });
+  if (!r) return;
+  var email = (r.contact_email || '').toLowerCase();
+  var rec = (r.resident_id && residentsById[r.resident_id]) || (email && residentsByEmail[email]) || null;
+  var ids = allRides.filter(function(x) { return x.id === r.id || (email && (x.contact_email || '').toLowerCase() === email); }).map(function(x) { return x.id; });
+  _res = { id: rec ? rec.id : null, rideIds: ids, name: r.patient_name || 'Resident', email: r.contact_email || '' };
+  document.getElementById('rpTitle').textContent = 'Transportation profile: ' + _res.name;
+  var mob = String((rec && rec.default_mobility_needs) || '').toLowerCase();
+  document.getElementById('rpMobWheelchair').checked = mob.indexOf('wheelchair') > -1;
+  document.getElementById('rpMobStretcher').checked = mob.indexOf('stretcher') > -1;
+  document.getElementById('rpMobWalker').checked = mob.indexOf('walker') > -1;
+  document.getElementById('rpVehicle').value = (rec && rec.vehicle_requirements) || '';
+  document.getElementById('rpCompanion').value = (rec && rec.companion_requirement) || '';
+  document.getElementById('rpEscortNotes').value = (rec && rec.escort_notes) || '';
+  document.getElementById('rpPickup').value = (rec && rec.pickup_instructions) || '';
+  document.getElementById('rpPrefs').value = (rec && rec.transport_preferences) || '';
+  document.getElementById('rpError').style.display = 'none';
+  resetContactForm();
+  document.getElementById('residentModal').classList.add('open');
+  document.getElementById('rpMobWheelchair').focus();
+  var sel = document.getElementById('rpProvider');
+  try {
+    if (!_providers) { var pr = await fetch(API + '/api/residents/providers', { headers: { 'Authorization': 'Bearer ' + token } }); var pd = await pr.json(); _providers = pr.ok ? pd.providers : []; }
+  } catch (e) { _providers = []; }
+  sel.innerHTML = '<option value="">No preference</option>' + _providers.map(function(p) { return '<option value="' + escQ(p.id) + '">' + esc(p.name) + (p.city ? ' (' + esc(p.city) + ')' : '') + '</option>'; }).join('');
+  sel.value = (rec && rec.preferred_nemt_partner_id) || '';
+  loadFamilyState();
+  loadContacts();
+}
+function closeResidentProfile() { document.getElementById('residentModal').classList.remove('open'); _res = null; }
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && document.getElementById('residentModal').classList.contains('open')) closeResidentProfile(); });
+
+async function loadFamilyState() {
+  var el = document.getElementById('rpFamilyState');
+  try {
+    var r = await fetch(API + '/api/alerts/settings', { headers: { 'Authorization': 'Bearer ' + token } });
+    var d = await r.json();
+    el.innerHTML = d.family_notifications_enabled
+      ? 'Family notifications are <strong>on</strong> for your facility.'
+      : 'Family notifications are <strong>off</strong> for your facility, so no one is messaged yet. Turn them on in <a href="#" onclick="closeResidentProfile();showNav(\'integrations\');return false">Integrations</a>.';
+  } catch (e) { el.textContent = ''; }
+}
+
+// Make sure this person has a profile record before saving anything that points at it.
+async function ensureResident() {
+  if (_res.id) return _res.id;
+  var r = await fetch(SUPA + '/rest/v1/patients', { method: 'POST', headers: Object.assign({}, H, { 'Content-Type': 'application/json', 'Prefer': 'return=representation' }),
+    body: JSON.stringify({ full_name: _res.name, email: _res.email || null, managed_by_hospital_id: coordInfo.hospital_id }) });
+  var d = await r.json();
+  if (!r.ok || !d[0]) throw new Error((d && d.message) || 'Could not create the profile');
+  _res.id = d[0].id; residentsById[d[0].id] = d[0]; if (d[0].email) residentsByEmail[d[0].email.toLowerCase()] = d[0];
+  return _res.id;
+}
+async function saveResidentProfile() {
+  var err = document.getElementById('rpError'), btn = document.getElementById('rpSave');
+  err.style.display = 'none'; btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    var id = await ensureResident();
+    var mob = [];
+    if (document.getElementById('rpMobWheelchair').checked) mob.push('wheelchair');
+    if (document.getElementById('rpMobStretcher').checked) mob.push('stretcher');
+    if (document.getElementById('rpMobWalker').checked) mob.push('walker');
+    var v = function(i) { return document.getElementById(i).value.trim() || null; };
+    var profile = { default_mobility_needs: mob.join(',') || null, vehicle_requirements: v('rpVehicle'), preferred_nemt_partner_id: v('rpProvider'), companion_requirement: v('rpCompanion'),
+      escort_notes: v('rpEscortNotes'), pickup_instructions: v('rpPickup'), transport_preferences: v('rpPrefs') };
+    var hdr = Object.assign({}, H, { 'Content-Type': 'application/json', 'Prefer': 'return=representation' });
+    var r = await fetch(SUPA + '/rest/v1/patients?id=eq.' + id, { method: 'PATCH', headers: hdr, body: JSON.stringify(profile) });
+    var d = await r.json();
+    if (!r.ok || !d[0]) throw new Error((d && d.message) || 'Could not save');
+    residentsById[id] = d[0]; if (d[0].email) residentsByEmail[d[0].email.toLowerCase()] = d[0];
+    // Link this person's rides, and bring rides that have not been assigned yet up to date.
+    var quiet = Object.assign({}, H, { 'Content-Type': 'application/json' });
+    await fetch(SUPA + '/rest/v1/rides?id=in.(' + _res.rideIds.join(',') + ')&resident_id=is.null', { method: 'PATCH', headers: quiet, body: JSON.stringify({ resident_id: id }) });
+    var open = '&status=in.(invited,reminder_sent,no_response,pending,confirmed,app_downloaded)';
+    await fetch(SUPA + '/rest/v1/rides?resident_id=eq.' + id + open, { method: 'PATCH', headers: quiet,
+      body: JSON.stringify({ pickup_instructions: profile.pickup_instructions, escort_required: profile.companion_requirement === 'escort_required', preferred_nemt_partner_id: profile.preferred_nemt_partner_id }) });
+    if (mob.length) await fetch(SUPA + '/rest/v1/rides?resident_id=eq.' + id + open + '&mobility_needs=is.null', { method: 'PATCH', headers: quiet, body: JSON.stringify({ mobility_needs: mob.join(',') }) });
+    if (profile.companion_requirement === 'companion_required' || profile.companion_requirement === 'escort_required') await fetch(SUPA + '/rest/v1/rides?resident_id=eq.' + id + open, { method: 'PATCH', headers: quiet, body: JSON.stringify({ companion_requested: true }) });
+    allRides.forEach(function(x) { if (_res.rideIds.indexOf(x.id) > -1 && !x.resident_id) x.resident_id = id; });
+    showToast('Profile saved', 'ok');
+  } catch (e) { err.textContent = e.message; err.style.display = 'block'; }
+  btn.disabled = false; btn.textContent = 'Save profile';
+}
+
+// Authorized contacts (consent is stamped on the server)
+async function contactCall(body, method) {
+  var r = await fetch(API + '/api/residents/contacts' + (method === 'GET' ? '?resident_id=' + _res.id : ''), { method: method || 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: method === 'GET' ? undefined : JSON.stringify(body) });
+  var d = await r.json();
+  if (!r.ok) throw new Error(d.error || 'Something went wrong');
+  return d;
+}
+var _contacts = [];
+async function loadContacts() {
+  var box = document.getElementById('rpContacts');
+  if (!_res || !_res.id) { _contacts = []; box.innerHTML = '<div style="font-size:12px;color:#6B7280">No contacts yet.</div>'; return; }
+  try { _contacts = (await contactCall(null, 'GET')).contacts; } catch (e) { box.innerHTML = '<div class="form-error" style="display:block">' + esc(e.message) + '</div>'; return; }
+  var label = { authorized: 'Authorized', no_consent: 'Consent needed', opted_out: 'Opted out' };
+  var chan = { email: 'Email', sms: 'Text', both: 'Email and text' };
+  box.innerHTML = _contacts.length ? _contacts.map(function(c) {
+    var what = [c.notify_confirmation ? 'confirmation' : '', c.notify_pickup ? 'pickup updates' : '', c.notify_completion ? 'completion' : ''].filter(Boolean).join(', ') || 'no updates selected';
+    return '<div style="border:1px solid #E4E4E7;border-radius:12px;padding:10px 12px;margin-bottom:8px">' +
+      '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><div style="font-size:13px;font-weight:600">' + esc(c.full_name) + (c.relationship ? ' <span style="font-weight:400;color:#6B7280">· ' + esc(c.relationship) + '</span>' : '') + '</div>' +
+      '<span style="font-size:11px;font-weight:700;border:1px solid ' + (c.status === 'authorized' ? '#007a69' : '#B54708') + ';color:' + (c.status === 'authorized' ? '#007a69' : '#B54708') + ';border-radius:99px;padding:2px 9px">' + label[c.status] + '</span></div>' +
+      '<div style="font-size:12px;color:#6B7280;margin:4px 0 8px">' + esc(chan[c.notify_channel]) + ': ' + esc([c.email, c.phone].filter(Boolean).join(' · ')) + '<br>Updates: ' + esc(what) + '</div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-ghost" onclick="editContact(\'' + escQ(c.id) + '\')">Edit</button>' +
+      (c.status === 'authorized' ? '<button class="btn btn-ghost" onclick="revokeContact(\'' + escQ(c.id) + '\')">Stop messages</button>' : '') +
+      '<button class="btn btn-ghost" style="color:#D92D20;border:1px solid #F0BCB5" onclick="removeContact(\'' + escQ(c.id) + '\')">Remove</button></div></div>';
+  }).join('') : '<div style="font-size:12px;color:#6B7280">No contacts yet.</div>';
+}
+function resetContactForm() {
+  _editContactId = null;
+  ['rcName', 'rcRel', 'rcEmail', 'rcPhone'].forEach(function(i) { document.getElementById(i).value = ''; });
+  document.getElementById('rcChannel').value = 'email';
+  ['rcConfirm', 'rcPickup', 'rcDone'].forEach(function(i) { document.getElementById(i).checked = true; });
+  document.getElementById('rcConsent').checked = false; document.getElementById('rcMethod').value = 'verbal';
+  document.getElementById('rcError').style.display = 'none';
+  document.getElementById('rpContactFormTitle').textContent = 'Add a contact';
+  document.getElementById('rcSave').textContent = 'Add contact'; document.getElementById('rcCancel').style.display = 'none';
+}
+function editContact(id) {
+  var c = _contacts.find(function(x) { return x.id === id; }); if (!c) return;
+  _editContactId = id;
+  document.getElementById('rcName').value = c.full_name; document.getElementById('rcRel').value = c.relationship;
+  document.getElementById('rcEmail').value = c.email; document.getElementById('rcPhone').value = c.phone;
+  document.getElementById('rcChannel').value = c.notify_channel;
+  document.getElementById('rcConfirm').checked = c.notify_confirmation; document.getElementById('rcPickup').checked = c.notify_pickup; document.getElementById('rcDone').checked = c.notify_completion;
+  document.getElementById('rcConsent').checked = false;
+  document.getElementById('rpContactFormTitle').textContent = 'Edit contact' + (c.status === 'authorized' ? ' (consent stays on file unless you change their email or phone)' : ' (record consent to start messages)');
+  document.getElementById('rcSave').textContent = 'Save changes'; document.getElementById('rcCancel').style.display = '';
+  document.getElementById('rcName').focus();
+}
+async function saveContact() {
+  var err = document.getElementById('rcError'), btn = document.getElementById('rcSave');
+  err.style.display = 'none';
+  var body = { full_name: document.getElementById('rcName').value, relationship: document.getElementById('rcRel').value, email: document.getElementById('rcEmail').value, phone: document.getElementById('rcPhone').value,
+    notify_channel: document.getElementById('rcChannel').value, notify_confirmation: document.getElementById('rcConfirm').checked, notify_pickup: document.getElementById('rcPickup').checked, notify_completion: document.getElementById('rcDone').checked };
+  if (document.getElementById('rcConsent').checked) body.consent = { given: true, method: document.getElementById('rcMethod').value };
+  btn.disabled = true;
+  try {
+    await ensureResident();
+    if (_editContactId) body.id = _editContactId; else body.resident_id = _res.id;
+    await contactCall(body);
+    resetContactForm(); await loadContacts();
+    showToast(body.consent ? 'Contact saved with consent on file' : 'Contact saved. No messages go out until consent is recorded.', 'ok');
+  } catch (e) { err.textContent = e.message; err.style.display = 'block'; }
+  btn.disabled = false;
+}
+async function revokeContact(id) { try { await contactCall({ id: id, action: 'revoke' }); await loadContacts(); showToast('Messages stopped for this contact', 'ok'); } catch (e) { showToast(e.message, 'err'); } }
+async function removeContact(id) {
+  if (!confirm('Remove this contact?')) return;
+  try { await contactCall({ id: id, action: 'remove' }); await loadContacts(); } catch (e) { showToast(e.message, 'err'); }
+}
+async function saveFamilyToggle() {
+  var on = document.getElementById('famToggle').checked;
+  try {
+    var r = await fetch(API + '/api/alerts/settings', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ family_notifications_enabled: on }) });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Could not save');
+    showToast(on ? 'Family notifications are on' : 'Family notifications are off', 'ok');
+  } catch (e) { showToast(e.message, 'err'); loadAlertsPanel(); }
+}
+
 // ── Alerts (Slack / Teams / email) ─────────────────────────
 async function loadAlertsPanel() {
   var box = document.getElementById('alertsPanel');
@@ -2151,7 +2411,10 @@ async function loadAlertsPanel() {
       '<div class="form-group"><label class="form-label">Email</label><input ' + inp + ' id="alEmail" type="email" value="' + esc(d.alert_email) + '" placeholder="alerts@yourfacility.org"></div>' +
       '<div style="margin:8px 0 14px">' + d.available_events.map(function(e){
         return '<label style="display:flex;gap:8px;align-items:center;font-size:13px;padding:4px 0"><input type="checkbox" class="alEvt" value="' + e.key + '"' + (d.events.indexOf(e.key) > -1 ? ' checked' : '') + '> ' + esc(e.label) + '</label>'; }).join('') + '</div>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-navy" onclick="saveAlerts()">Save alerts</button><button class="btn btn-ghost" onclick="testAlerts()">Send a test</button></div></div>';
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-navy" onclick="saveAlerts()">Save alerts</button><button class="btn btn-ghost" onclick="testAlerts()">Send a test</button></div>' +
+      '<div style="border-top:1px solid #E4E4E7;margin-top:18px;padding-top:16px"><div style="font-weight:700;font-size:15px;color:#060D1F">Family notifications</div>' +
+      '<div style="font-size:13px;color:#6B6F76;margin:6px 0 10px">Optional. Send ride updates (confirmation, provider and pickup, completion) to family or caregivers you have recorded as authorized on a resident profile. Each contact must have consent on file and can opt out. Messages include only the first name and pickup time.</div>' +
+      '<label style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600"><input type="checkbox" id="famToggle"' + (d.family_notifications_enabled ? ' checked' : '') + ' onchange="saveFamilyToggle()"> Send family notifications</label></div></div>';
     box.innerHTML = h;
   } catch (e) { box.innerHTML = ''; }
 }

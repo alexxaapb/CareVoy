@@ -131,6 +131,8 @@ module.exports = async function handler(req, res) {
           }
         } catch (_) {}
       }
+      // Authorized family notifications (only if the facility turned them on and the contact consented). Never blocks the update.
+      try { await require('../../lib/family-notify').processFamilyQueue(sb, { rideId: ride_id }); } catch (_) {}
       // Optional facility alerts (Slack/Teams/email). Never blocks the update; contains no patient details.
       if (status === 'assigned' || status === 'completed' || status === 'cancelled' || status === 'no_response') {
         try {

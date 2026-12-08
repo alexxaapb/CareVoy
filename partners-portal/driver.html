@@ -654,6 +654,7 @@ if (r.caregiver_name) tags += '<span class="tag">Caregiver booking</span>';
 if (r.mobility_needs && r.mobility_needs.toLowerCase().includes('wheelchair')) tags += '<span class="tag">Wheelchair</span>';
 if (r.mobility_needs && r.mobility_needs.toLowerCase().includes('stretcher')) tags += '<span class="tag">Stretcher</span>';
 if (r.mobility_needs && r.mobility_needs.toLowerCase().includes('extra')) tags += '<span class="tag">Extra time</span>';
+if (r.escort_required) tags += '<span class="tag">Escort required</span>';
 if (r.is_recurring) tags += '<span class="tag">Recurring (' + r.recurring_weeks + ' wks)</span>';
 var actionBtn = '';
 if (['assigned','confirmed','pending'].includes(status)) {
@@ -672,6 +673,7 @@ return '<div class="ride-card" id="card-' + r.id + '">' +
 '<div class="ride-detail"><span class="ride-detail-icon">+</span><span>' + esc(proc) + '</span></div>' +
 '</div>' +
 (tags ? '<div class="ride-tags">' + tags + '</div>' : '') +
+(r.pickup_instructions ? '<div class="ride-detail" style="margin-top:8px"><span class="ride-detail-icon">i</span><span><strong>Pickup instructions:</strong> ' + esc(r.pickup_instructions) + '</span></div>' : '') +
 actionBtn +
 navButtons(r, status) +
 '<button onclick="event.stopPropagation();openDriverRideDetail(\'' + r.id + '\')" style="width:100%;margin-top:6px;padding:8px;border:1px solid #E4E4E7;background:none;border-radius:10px;font-size:12px;color:#6B7280;cursor:pointer;font-family:inherit">View Details &amp; Fare</button>' +
