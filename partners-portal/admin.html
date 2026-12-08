@@ -1132,8 +1132,41 @@
       + '<span style="font-size:12px;color:#6B7280">Status: <strong>' + (data.active ? 'Active' : 'Inactive') + '</strong></span>'
       + '<button id="facToggleBtn" style="padding:8px 18px;border-radius:8px;background:' + _btnBg + ';color:' + _btnCl + ';border:1px solid ' + _btnBrd + ';font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">' + _btnTxt + '</button></div>'
       + '<div style="margin-top:10px;text-align:right"><button id="facDeleteBtn" style="padding:8px 18px;border-radius:8px;background:#FEF2F2;color:#EF4444;border:1px solid #FECACA;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">Delete Permanently</button></div>';
-    document.getElementById("rideDetailBody").innerHTML = rows + '<div id="facAcct" style="margin-top:18px;font-size:12px;color:#6B7280">Loading account…</div>' + toggleBtn;
+    var planBox = '';
+    if (data.facility_type === 'assisted_living' && (data.intake_data || {}).senior_living) {
+      var rp = (data.intake_data || {}).recommended_plan;
+      planBox = '<div style="margin-top:18px;padding:14px;border:1px solid #E8E4DC;border-radius:12px">' +
+        '<div style="font-size:12px;font-weight:700;color:#050D1F;margin-bottom:8px">Send recommended plan</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+        '<select id="planTier" aria-label="Plan" style="padding:8px;border:1px solid #E8ECF2;border-radius:8px;font-family:inherit;font-size:13px"><option value="starter">Starter ($299-$399)</option><option value="plus">Plus ($499-$599)</option><option value="full">Full Coordination ($899)</option></select>' +
+        '<span style="font-size:13px">$</span><input id="planPrice" type="number" step="1" aria-label="Monthly price" style="width:90px;padding:8px;border:1px solid #E8ECF2;border-radius:8px;font-family:inherit;font-size:13px">' +
+        '<button id="planSendBtn" style="padding:8px 14px;border-radius:8px;background:#050D1F;color:#00C2A8;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">Send recommended plan</button></div>' +
+        '<div id="planSendMsg" role="status" style="font-size:12px;margin-top:8px;color:#6B7280">' +
+        (rp ? 'Last sent: ' + esc(rp.label) + ' $' + esc(rp.price) + '/mo on ' + esc(new Date(rp.sent_at).toLocaleDateString()) : 'Not sent yet. Emails the facility contact; does not activate the account or change Stripe.') + '</div></div>';
+    }
+    document.getElementById("rideDetailBody").innerHTML = rows + planBox + '<div id="facAcct" style="margin-top:18px;font-size:12px;color:#6B7280">Loading account…</div>' + toggleBtn;
     loadFacilityAccount(data.id);
+    var _pt = document.getElementById("planTier");
+    if (_pt) {
+      var _ranges = { starter: 299, plus: 499, full: 899 };
+      var _pp = document.getElementById("planPrice");
+      _pp.value = _ranges[_pt.value];
+      _pt.addEventListener("change", function(){ _pp.value = _ranges[_pt.value]; });
+      document.getElementById("planSendBtn").addEventListener("click", async function(){
+        var msg = document.getElementById("planSendMsg"), btn = this;
+        if (!confirm("Email " + (data.contact_email || "this facility") + " the " + _pt.options[_pt.selectedIndex].text.split(" (")[0] + " plan at $" + _pp.value + "/month?")) return;
+        btn.disabled = true; msg.style.color = "#6B7280"; msg.textContent = "Sending…";
+        try {
+          var tk = localStorage.getItem('cv_admin_token') || sessionStorage.getItem('cv_admin_token') || '';
+          var r = await fetch(API + '/api/admin/send-plan', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk }, body: JSON.stringify({ hospital_id: data.id, tier: _pt.value, price: Number(_pp.value) }) });
+          var d = await r.json();
+          if (!r.ok) throw new Error(d.error || 'Could not send');
+          data.intake_data = data.intake_data || {}; data.intake_data.recommended_plan = d.recommended_plan;
+          msg.style.color = "#059669"; msg.textContent = "Sent to " + d.sent_to + (d.recorded ? "" : " (could not record it here)");
+        } catch (err) { msg.style.color = "#EF4444"; msg.textContent = err.message; }
+        btn.disabled = false;
+      });
+    }
     var _tb = document.getElementById("facToggleBtn");
     if (_tb) _tb.addEventListener("click", function(){ toggleFacilityActive(_facId, _newVal); });
     var _fdb = document.getElementById("facDeleteBtn");
