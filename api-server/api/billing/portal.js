@@ -5,6 +5,7 @@
 // in Stripe > Settings > Billing > Customer portal).
 const Stripe = require('stripe');
 const { getCaller, adminClient } = require('../../lib/security');
+const { loadBilling } = require('../../lib/billing');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -24,10 +25,11 @@ module.exports = async function handler(req, res) {
       return res.status(409).json({ error: 'Your billing account is not linked yet. Please email partners@carevoy.co.' });
     }
     const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
-    const session = await stripe.billingPortal.sessions.create({
-      customer: bill.stripe_customer_id,
-      return_url: 'https://partners.carevoy.co/coordinator.html#billing',
-    });
+    const params = { customer: bill.stripe_customer_id, return_url: 'https://partners.carevoy.co/coordinator.html#billing' };
+    // Long-term care facilities can only upgrade (in the portal's Upgrade button, not here). Use a portal
+    // configuration with plan switching turned off, when one is set.
+    if (process.env.STRIPE_PORTAL_CONFIG_LTC && (await loadBilling(null, hid)).plan_set === 'ltc') params.configuration = process.env.STRIPE_PORTAL_CONFIG_LTC;
+    const session = await stripe.billingPortal.sessions.create(params);
     return res.status(200).json({ url: session.url });
   } catch (e) {
     console.error('billing/portal', e.message);
