@@ -18,6 +18,7 @@
   
   /* Plan gate: shown to new self-serve facilities until they pick a plan and pay */
   #planGate { position:fixed; inset:0; z-index:9999; background:#fff; overflow:auto; font-family:'Inter',-apple-system,sans-serif; color:#060D1F; }
+  #planGate.pg-ltc { background:rgba(255,255,255,0.72); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); }
   #planGate .pg-top { display:flex; align-items:center; justify-content:space-between; padding:18px 24px; border-bottom:1px solid #E4E4E7; }
   #planGate .pg-brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:17px; }
   #planGate .pg-brand img { width:32px; height:32px; border-radius:8px; }
@@ -1771,9 +1772,11 @@ var PG_FEATURES = {
   essential: ['Up to 300 rides a month', 'HSA/FSA receipts on every ride', 'Calendar Sync included', '$5 per ride over 300'],
   professional: ['Up to 800 rides a month', 'HSA/FSA receipts on every ride', 'Calendar Sync included', '$4 per ride over 800']
 };
+var pgLtc = false;
 function pgShell(inner) {
   var el = document.getElementById('planGate');
   if (!el) { el = document.createElement('div'); el.id = 'planGate'; document.body.appendChild(el); }
+  el.classList.toggle('pg-ltc', pgLtc);
   el.innerHTML = '<div class="pg-top"><div class="pg-brand"><img src="/carevoy-logo.svg" alt="CareVoy">CareVoy</div><button class="pg-out" onclick="signOut()">Sign out</button></div><div class="pg-wrap">' + inner + '</div>';
   return el;
 }
@@ -1801,8 +1804,15 @@ function pgWaiting(n) {
   }, 2500);
 }
 function pgRender(sg) {
+  pgLtc = sg.plan_set === 'ltc';
+  if (sg.agreed_plan) { pgRenderAgreed(sg.agreed_plan); return; }
+  if (sg.custom_plan) {
+    pgShell('<h1>Registration received</h1><p class="pg-sub">Thank you for registering with CareVoy. We emailed you your recommended Enterprise plan. We will finalize the details with you by email. There is no obligation to subscribe.</p>' +
+      '<div class="pg-foot">Questions? Email <a href="mailto:partners@carevoy.co">partners@carevoy.co</a></div>');
+    return;
+  }
   if (sg.plan_by_email) {
-    pgShell('<h1>Thanks for registering</h1><p class="pg-sub">Registration is free and there is no obligation to subscribe. We are reviewing your answers and will email you a recommended plan and pricing, usually within one business day. Your account opens once you and our team have agreed on a plan.</p>' +
+    pgShell('<h1>Registration received</h1><p class="pg-sub">Thank you for registering with CareVoy. We\'ll email your recommended subscription plan and pricing within one business day. There is no obligation to subscribe.</p>' +
       '<div class="pg-foot">Questions? Email <a href="mailto:partners@carevoy.co">partners@carevoy.co</a></div>');
     return;
   }
@@ -1838,6 +1848,28 @@ function pgRender(sg) {
       if (!r.ok || !j.url) throw new Error(j.error || 'Could not start checkout.');
       location.href = j.url;
     } catch (e) { err.textContent = e.message; go.disabled = false; go.textContent = 'Continue to secure checkout'; }
+  });
+}
+// Long-term care: the one plan our team recommended, to agree to and pay for.
+function pgRenderAgreed(p) {
+  var el = pgShell('<h1>Your recommended plan</h1><p class="pg-sub">Based on your answers, we recommend the plan below. Registration was free and there is no obligation to subscribe. Agree to the terms and pay securely to unlock your account.</p>' +
+    '<div class="pg-card sel" style="max-width:420px;cursor:default"><div class="pg-badge">Recommended for you</div><div class="pg-name">' + pgEsc(p.label) + '</div>' +
+    '<div class="pg-price">$' + pgEsc(Number(p.price).toLocaleString()) + '<span>/month</span></div></div>' +
+    '<label class="pg-terms"><input type="checkbox" id="pgTerms"><span>I agree to the CareVoy <a href="https://www.carevoy.co/terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="https://www.carevoy.co/privacy" target="_blank" rel="noopener">Privacy Policy</a>, and I am authorized to sign up this facility.</span></label>' +
+    '<button class="pg-btn" id="pgGo" disabled>Agree and continue to secure checkout</button><div class="pg-err" id="pgErr" role="alert"></div>' +
+    (p.can_buy ? '' : '<div class="pg-err" style="display:block">Online checkout is not ready yet. Please email <a href="mailto:partners@carevoy.co">partners@carevoy.co</a>.</div>') +
+    '<div class="pg-foot">Payments are handled securely by Stripe. Questions? Email <a href="mailto:partners@carevoy.co">partners@carevoy.co</a>.</div>');
+  var cb = el.querySelector('#pgTerms'), go = el.querySelector('#pgGo');
+  cb.addEventListener('change', function () { go.disabled = !cb.checked || !p.can_buy; });
+  go.addEventListener('click', async function () {
+    var err = el.querySelector('#pgErr'); err.textContent = '';
+    go.disabled = true; go.textContent = 'Opening checkout...';
+    try {
+      var r = await fetch(API + '/api/billing/plan-checkout', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: JSON.stringify({ tier: p.tier, accept_terms: true }) });
+      var j = await r.json();
+      if (!r.ok || !j.url) throw new Error(j.error || 'Could not start checkout.');
+      location.href = j.url;
+    } catch (e) { err.textContent = e.message; go.disabled = false; go.textContent = 'Agree and continue to secure checkout'; }
   });
 }
 async function loadConnPanel() {
@@ -2346,12 +2378,25 @@ async function loadBilling() {
       '<div><div style="font-size:12px;color:#6B6F76">Current plan</div><div style="font-size:22px;font-weight:700;color:#060D1F">' + esc(b.plan.label) + '</div>' +
       (b.subscription_status ? '<div style="font-size:12px;color:#6B6F76;margin-top:2px">Status: ' + esc(b.subscription_status) + (b.renews_on ? ' · renews ' + fmtDate(b.renews_on) : '') + '</div>' : '') + '</div>' +
       '<div style="display:flex;gap:8px;align-items:flex-start">' +
-      (b.billing_set_up ? '<button class="btn btn-navy" onclick="openBillingPortal()">Manage plan &amp; payment</button>' :
+      (b.billing_set_up ? '<button class="btn btn-navy" onclick="openBillingPortal()">' + (b.plan_set === 'ltc' ? 'Manage payment &amp; invoices' : 'Manage plan &amp; payment') + '</button>' :
         '<button class="btn btn-navy" onclick="sendPlanRequest(\'Plan change request\', \'We would like to change our CareVoy plan. Please contact us.\', this)">Contact us to change plan</button>') +
       '</div></div>';
     h += '<div style="margin-top:16px"><div style="display:flex;justify-content:space-between;font-size:12px;color:#6B6F76"><span>Rides this month</span><span>' +
       (b.rides_this_month == null ? '—' : b.rides_this_month) + (b.ride_limit ? ' of ' + b.ride_limit : '') + '</span></div>' +
       (pct != null ? '<div style="height:8px;background:#F0F0F2;border-radius:99px;margin-top:6px;overflow:hidden"><div style="height:100%;width:' + pct + '%;background:' + (pct >= 90 ? '#E5484D' : '#00C2A8') + '"></div></div>' : '') + '</div></div>';
+    // Long-term care: upgrade only (moving to a lower plan goes through our team)
+    if (b.plan_set === 'ltc' && b.upgrade && b.upgrade.options.length) {
+      h += '<div style="' + card + '"><div style="font-weight:700;color:#060D1F;margin-bottom:4px">Upgrade your plan</div>' +
+        '<div style="font-size:12px;color:#6B6F76;margin-bottom:10px">Upgrades take effect right away and are prorated. To move to a lower plan, email <a href="mailto:partners@carevoy.co">partners@carevoy.co</a>.</div>';
+      b.upgrade.options.forEach(function(o) {
+        h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #F0F0F2;flex-wrap:wrap">' +
+          '<div style="font-weight:600;font-size:14px">' + esc(o.label) + ' <span style="color:#6B6F76;font-weight:500;font-size:12px">· ' + (o.custom ? 'custom, from $' + Number(o.from_price).toLocaleString() : '$' + Number(o.price).toLocaleString()) + '/month</span></div>' +
+          (o.custom ? '<button class="btn" style="background:#F0F0F2;color:#060D1F" onclick="sendPlanRequest(\'Enterprise plan request\', \'We would like to discuss an Enterprise plan. Please contact us.\', this)">Contact us</button>' :
+           o.can_buy ? '<button class="btn btn-navy" onclick="upgradePlan(\'' + o.tier + '\', \'' + esc(o.label) + '\', ' + Number(o.price) + ')">Upgrade</button>' :
+           '<button class="btn" style="background:#F0F0F2;color:#060D1F" onclick="sendPlanRequest(\'Plan upgrade request\', \'We would like to upgrade to the ' + esc(o.label) + ' plan.\', this)">Request upgrade</button>') + '</div>';
+      });
+      h += '</div>';
+    }
     // Contract
     var c = b.contract;
     h += '<div style="' + card + '"><div style="font-weight:700;color:#060D1F;margin-bottom:10px">Your contract</div>' +
@@ -2400,6 +2445,16 @@ async function sendPlanRequest(topic, message, btn) {
   }
 }
 function openBillingPortal() { billingRedirect('/api/billing/portal'); }
+async function upgradePlan(tier, label, price) {
+  if (!confirm('Upgrade to ' + label + ' at $' + price.toLocaleString() + '/month? Stripe will charge the prorated difference for this billing period.')) return;
+  try {
+    var r = await fetch(API + '/api/billing/upgrade-plan', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ tier: tier }) });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Could not upgrade');
+    showToast('Upgraded to ' + d.label);
+    loadBilling();
+  } catch (e) { showToast(e.message, 'error'); }
+}
 function buyAddon(key) { billingRedirect('/api/billing/addon-checkout', { addon: key }); }
 
 // ── Helpers ────────────────────────────────────────────────

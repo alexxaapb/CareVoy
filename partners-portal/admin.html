@@ -1092,11 +1092,13 @@
       ['Reasons for Outside Rides', many(L.reasons, sl.reasons)],
       ['Coordination Challenges', many(L.challenges, sl.challenges)]
     ];
-    if (facilityType === 'assisted_living') {
+    {
       var band = (intake || {}).patient_volume;
       var review = !band || band === 'not_sure' ? 'Ride volume not provided' :
         (band === 'up_to_75' ? 'Estimated within 75 rides/mo' : 'Estimated above 75 rides/mo: review usage');
-      rows.push(['Proposed Pricing', 'Starter $299-$399/mo &middot; Plus $499-$599/mo &middot; Full Coordination $899/mo<br><span style="font-size:11px;color:#6B7280">Admin guide only. Not in Stripe and not shown to the facility.</span>']);
+      rows.push(['Plans', 'Starter $349 &middot; Plus $549 &middot; Essential $899 &middot; Professional $1,999 &middot; Enterprise custom from $4,499 (per month)']);
+      var sent = (intake || {}).recommended_plan;
+      if (sent) rows.push(['Plan Sent', E(sent.label) + (sent.custom ? ' from' : '') + ' $' + E(sent.price) + '/mo, ' + E(new Date(sent.sent_at).toLocaleDateString())]);
       rows.push(['Usage Review', E(review) + '<br><span style="font-size:11px;color:#6B7280">75 rides is an internal review threshold, not a customer quota.</span>']);
     }
     return rows;
@@ -1132,8 +1134,43 @@
       + '<span style="font-size:12px;color:#6B7280">Status: <strong>' + (data.active ? 'Active' : 'Inactive') + '</strong></span>'
       + '<button id="facToggleBtn" style="padding:8px 18px;border-radius:8px;background:' + _btnBg + ';color:' + _btnCl + ';border:1px solid ' + _btnBrd + ';font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">' + _btnTxt + '</button></div>'
       + '<div style="margin-top:10px;text-align:right"><button id="facDeleteBtn" style="padding:8px 18px;border-radius:8px;background:#FEF2F2;color:#EF4444;border:1px solid #FECACA;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">Delete Permanently</button></div>';
-    document.getElementById("rideDetailBody").innerHTML = rows + '<div id="facAcct" style="margin-top:18px;font-size:12px;color:#6B7280">Loading account…</div>' + toggleBtn;
+    var planBox = '';
+    if ((data.intake_data || {}).senior_living) {
+      var rp = (data.intake_data || {}).recommended_plan;
+      planBox = '<div style="margin-top:18px;padding:14px;border:1px solid #E8E4DC;border-radius:12px">' +
+        '<div style="font-size:12px;font-weight:700;color:#050D1F;margin-bottom:8px">Send recommended plan</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+        '<select id="planTier" aria-label="Plan" style="padding:8px;border:1px solid #E8ECF2;border-radius:8px;font-family:inherit;font-size:13px"><option value="starter">Starter ($349)</option><option value="plus">Plus ($549)</option><option value="essential">Essential ($899)</option><option value="professional">Professional ($1,999)</option><option value="enterprise">Enterprise (custom, from $4,499)</option></select>' +
+        '<span id="planPriceWrap" hidden style="font-size:13px">$<input id="planPrice" type="number" step="1" min="4499" value="4499" aria-label="Enterprise monthly price" style="width:90px;padding:8px;border:1px solid #E8ECF2;border-radius:8px;font-family:inherit;font-size:13px"></span>' +
+        '<button id="planSendBtn" style="padding:8px 14px;border-radius:8px;background:#050D1F;color:#00C2A8;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">Send recommended plan</button></div>' +
+        '<div id="planSendMsg" role="status" style="font-size:12px;margin-top:8px;color:#6B7280">' +
+        (rp ? 'Last sent: ' + esc(rp.label) + ' $' + esc(rp.price) + '/mo on ' + esc(new Date(rp.sent_at).toLocaleDateString()) : 'Not sent yet. Emails the facility contact. They then agree to the plan and pay in their portal, which activates the account.') + '</div>' +
+        '<details style="margin-top:10px;font-size:12px;color:#374151"><summary style="cursor:pointer;font-weight:600">Internal qualification guidelines</summary>' +
+        '<div style="overflow-x:auto;margin-top:8px"><table style="border-collapse:collapse;font-size:11px;min-width:520px"><thead><tr style="text-align:left;color:#6B7280"><th style="padding:4px 6px"></th><th style="padding:4px 6px">Starter</th><th style="padding:4px 6px">Plus</th><th style="padding:4px 6px">Essential</th><th style="padding:4px 6px">Professional</th><th style="padding:4px 6px">Enterprise</th></tr></thead><tbody>' +
+        [['Coordination needs','Occasional','Regular','Comprehensive','Complex','Extensive'],['Facility scope','Small','Small-medium','Medium','Medium-large','Large organizations'],['External NEMT reliance','Limited','Moderate','High','Extensive','Organization-wide'],['Workflow complexity','Basic','Moderate','Advanced','Complex','Customized'],['Deployment','Single site','Single site','Single site','Larger operations','Multi-site capable']].map(function(r){ return '<tr style="border-top:1px solid #F3F4F6">' + r.map(function(c,i){ return '<td style="padding:4px 6px;' + (i===0 ? 'font-weight:600' : '') + '">' + c + '</td>'; }).join('') + '</tr>'; }).join('') +
+        '</tbody></table></div><div style="margin-top:6px;color:#6B7280">Guidelines for choosing a plan, not rigid restrictions or finalized feature entitlements. Internal only.</div></details></div>';
+    }
+    document.getElementById("rideDetailBody").innerHTML = rows + planBox + '<div id="facAcct" style="margin-top:18px;font-size:12px;color:#6B7280">Loading account…</div>' + toggleBtn;
     loadFacilityAccount(data.id);
+    var _pt = document.getElementById("planTier");
+    if (_pt) {
+      var _pp = document.getElementById("planPrice"), _pw = document.getElementById("planPriceWrap");
+      _pt.addEventListener("change", function(){ _pw.hidden = _pt.value !== "enterprise"; });
+      document.getElementById("planSendBtn").addEventListener("click", async function(){
+        var msg = document.getElementById("planSendMsg"), btn = this;
+        if (!confirm("Email " + (data.contact_email || "this facility") + " the " + _pt.options[_pt.selectedIndex].text.split(" (")[0] + " plan" + (_pt.value === "enterprise" ? " from $" + _pp.value + "/month?" : " ($" + _pt.options[_pt.selectedIndex].text.match(/\$([\d,]+)/)[1] + "/month)?"))) return;
+        btn.disabled = true; msg.style.color = "#6B7280"; msg.textContent = "Sending…";
+        try {
+          var tk = localStorage.getItem('cv_admin_token') || sessionStorage.getItem('cv_admin_token') || '';
+          var r = await fetch(API + '/api/admin/send-plan', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk }, body: JSON.stringify({ hospital_id: data.id, tier: _pt.value, price: _pt.value === "enterprise" ? Number(_pp.value) : undefined }) });
+          var d = await r.json();
+          if (!r.ok) throw new Error(d.error || 'Could not send');
+          data.intake_data = data.intake_data || {}; data.intake_data.recommended_plan = d.recommended_plan;
+          msg.style.color = "#059669"; msg.textContent = "Sent to " + d.sent_to + (d.recorded ? "" : " (could not record it here)");
+        } catch (err) { msg.style.color = "#EF4444"; msg.textContent = err.message; }
+        btn.disabled = false;
+      });
+    }
     var _tb = document.getElementById("facToggleBtn");
     if (_tb) _tb.addEventListener("click", function(){ toggleFacilityActive(_facId, _newVal); });
     var _fdb = document.getElementById("facDeleteBtn");

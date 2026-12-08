@@ -57,8 +57,8 @@ module.exports = async (req, res) => {
       const hid = meta.hospital_id;
       if (hid && meta.kind === "plan" && meta.tier) {
         // A facility paid for its plan (or its plan subscription changed).
-        const { PLANS } = require("../../lib/plans");
-        const plan = PLANS[meta.tier];
+        const { PLANS, LTC_PLANS } = require("../../lib/plans");
+        const plan = (meta.plan_set === "ltc" ? LTC_PLANS : PLANS)[meta.tier];
         const paid = event.type === "checkout.session.completed" ||
           (event.type === "customer.subscription.updated" && ["active", "trialing", "past_due"].includes(obj.status));
         const ended = event.type === "customer.subscription.deleted" ||
@@ -67,7 +67,7 @@ module.exports = async (req, res) => {
         if (paid && plan) {
           await supabase.from("hospitals").update({ active: true, pending_review: false, tier: meta.tier }).eq("id", hid);
           const patch = { subscription_status: event.type === "checkout.session.completed" ? "active" : obj.status,
-            plan: meta.tier, ride_limit: plan.rides, monthly_price_cents: plan.cents, updated_at: now };
+            plan: meta.tier, ride_limit: plan.rides == null ? null : plan.rides, monthly_price_cents: plan.cents, updated_at: now };
           if (event.type === "checkout.session.completed") patch.contract_start = now.slice(0, 10);
           if (obj.current_period_end) patch.current_period_end = new Date(obj.current_period_end * 1000).toISOString();
           await supabase.from("facility_billing").update(patch).eq("hospital_id", hid);

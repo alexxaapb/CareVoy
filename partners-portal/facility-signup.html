@@ -65,7 +65,7 @@
       <div><div class="brand-text">CareVoy</div><div class="brand-sub">Facility Partner</div></div>
     </div>
     <h1>Create your CareVoy account</h1>
-    <p class="sub">Tell us about your facility and create your login. After you sign in you'll see the plan we recommend and can start right away.</p>
+    <p class="sub" id="subText">Tell us about your facility and create your login. We'll recommend a plan based on your answers.</p>
     <div class="free-banner" role="note"><strong>Registration is free.</strong> There is no obligation to subscribe, and you are not charged anything to register.</div>
 
     <div class="section-label">Facility Information</div>
@@ -326,13 +326,13 @@
 
     <div class="error" id="errMsg"></div>
     <button class="submit" id="btn" onclick="submitFacility()">Create account &rarr;</button>
-    <p class="note">Registration is free. No payment is taken here and you are not obligated to subscribe. You'll see your recommended plan when you sign in.</p>
+    <p class="note" id="noteText">Registration is free. No payment is taken here and you are not obligated to subscribe.</p>
   </div>
 
   <div id="successCard" style="display:none;max-width:560px;width:100%;background:white;border-radius:20px;padding:48px 36px;box-shadow:0 4px 24px rgba(5,13,31,0.08);text-align:center">
     <div style="font-size:48px;margin-bottom:16px">&#127973;</div>
     <h2 style="font-size:20px;font-weight:700;color:#050D1F;margin-bottom:10px">Your account is ready!</h2>
-    <p id="successSenior" hidden style="font-size:13px;color:#6B7280;line-height:1.7;margin-bottom:14px">Registration is free and there is no obligation to subscribe. We'll review your answers and email you a recommended plan and pricing, usually within one business day.</p>
+    <p id="successSenior" hidden style="font-size:13px;color:#6B7280;line-height:1.7;margin-bottom:14px">Thank you for registering with CareVoy. We'll email your recommended subscription plan and pricing within one business day. There is no obligation to subscribe.</p>
     <p id="successStd" style="font-size:13px;color:#6B7280;line-height:1.7">We emailed you a confirmation with the plan we recommend. Sign in with the email and password you just created to choose a plan and start using CareVoy.<br><br><a href="https://partners.carevoy.co" style="display:inline-block;background:#050D1F;color:#00C2A8;padding:12px 24px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none">Sign in</a><br><br>Questions? Email us at <a href="mailto:partners@carevoy.co" style="color:#00C2A8;font-weight:600">partners@carevoy.co</a></p>
   </div>
 
@@ -510,8 +510,8 @@
       }
     }
 
-    // Senior living flow: assisted living, memory care and senior living communities.
-    var SENIOR_TYPES = ['assisted_living', 'memory_care', 'senior_living'];
+    // Senior living flow: every Long-Term Care type (assisted living, memory care, senior living, skilled nursing).
+    var SENIOR_TYPES = ['assisted_living', 'memory_care', 'senior_living', 'skilled_nursing'];
     function isSeniorLiving() { return SENIOR_TYPES.indexOf(val('facilityType')) !== -1; }
     function seniorAnswers() {
       return {
