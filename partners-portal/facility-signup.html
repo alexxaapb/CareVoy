@@ -65,7 +65,7 @@
       <div><div class="brand-text">CareVoy</div><div class="brand-sub">Facility Partner</div></div>
     </div>
     <h1>Create your CareVoy account</h1>
-    <p class="sub">Tell us about your facility and create your login. After you sign in you'll see the plan we recommend and can start right away.</p>
+    <p class="sub" id="subText">Tell us about your facility and create your login. We'll recommend a plan based on your answers.</p>
     <div class="free-banner" role="note"><strong>Registration is free.</strong> There is no obligation to subscribe, and you are not charged anything to register.</div>
 
     <div class="section-label">Facility Information</div>
@@ -326,7 +326,7 @@
 
     <div class="error" id="errMsg"></div>
     <button class="submit" id="btn" onclick="submitFacility()">Create account &rarr;</button>
-    <p class="note">Registration is free. No payment is taken here and you are not obligated to subscribe. You'll see your recommended plan when you sign in.</p>
+    <p class="note" id="noteText">Registration is free. No payment is taken here and you are not obligated to subscribe.</p>
   </div>
 
   <div id="successCard" style="display:none;max-width:560px;width:100%;background:white;border-radius:20px;padding:48px 36px;box-shadow:0 4px 24px rgba(5,13,31,0.08);text-align:center">
@@ -521,6 +521,14 @@
     }
     function applyFacilityType() {
       var senior = isSeniorLiving();
+      document.getElementById('subText').textContent = senior
+        ? "Tell us about your facility and create your login. We'll email your recommended plan and pricing within one business day."
+        : !val('facilityType') ? "Tell us about your facility and create your login. We'll recommend a plan based on your answers."
+        : "Tell us about your facility and create your login. After you sign in you'll see the plan we recommend and can start right away.";
+      document.getElementById('noteText').textContent = senior
+        ? 'Registration is free. No payment is taken here and you are not obligated to subscribe. We will email your recommended plan before anything is due.'
+        : !val('facilityType') ? 'Registration is free. No payment is taken here and you are not obligated to subscribe.'
+        : 'Registration is free. No payment is taken here and you are not obligated to subscribe. You\'ll see your recommended plan when you sign in.';
       document.getElementById('seniorQs').hidden = !senior;
       document.getElementById('standardQs').hidden = senior;
       document.getElementById('ehrReq').hidden = senior;
