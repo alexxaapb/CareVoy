@@ -86,7 +86,11 @@ async function loadBilling(sb, hospitalId) {
   const needsPlan = intake.signup_flow === 'self_serve' && !hospital.active && !activeSub;
   const recommended = tierForBand(intake.patient_volume);
   const signup = { needs_plan: needsPlan };
-  if (needsPlan) {
+  // Senior living: no plans or prices on screen. The team reviews their answers and emails a recommended
+  // plan, then activates the account.
+  if (needsPlan && intake.senior_living) {
+    signup.plan_by_email = true;
+  } else if (needsPlan) {
     signup.recommended = recommended;
     signup.plans = Object.keys(PLANS).map((k) => ({
       tier: k, label: PLANS[k].label, price_label: PLANS[k].price_label, rides: PLANS[k].rides,

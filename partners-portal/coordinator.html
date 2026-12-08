@@ -1801,6 +1801,11 @@ function pgWaiting(n) {
   }, 2500);
 }
 function pgRender(sg) {
+  if (sg.plan_by_email) {
+    pgShell('<h1>Thanks for registering</h1><p class="pg-sub">Registration is free and there is no obligation to subscribe. We are reviewing your answers and will email you a recommended plan and pricing, usually within one business day. Your account opens once you and our team have agreed on a plan.</p>' +
+      '<div class="pg-foot">Questions? Email <a href="mailto:partners@carevoy.co">partners@carevoy.co</a></div>');
+    return;
+  }
   var sel = sg.recommended === 'enterprise' ? 'essential' : sg.recommended;
   var cards = sg.plans.map(function (p) {
     return '<button type="button" class="pg-card" data-tier="' + pgEsc(p.tier) + '">' +

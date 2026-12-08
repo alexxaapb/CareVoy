@@ -26,6 +26,7 @@ module.exports = async function handler(req, res) {
 
     const billing = await loadBilling(null, hid);
     if (!billing.signup || !billing.signup.needs_plan) return res.status(409).json({ error: 'Your plan is already set up' });
+    if (billing.signup.plan_by_email) return res.status(403).json({ error: 'We will email your recommended plan. Questions? Email partners@carevoy.co.' });
 
     const priceId = process.env[plan.price_env];
     if (!process.env.STRIPE_SECRET_KEY || !priceId) {

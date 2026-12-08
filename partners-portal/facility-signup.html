@@ -332,7 +332,8 @@
   <div id="successCard" style="display:none;max-width:560px;width:100%;background:white;border-radius:20px;padding:48px 36px;box-shadow:0 4px 24px rgba(5,13,31,0.08);text-align:center">
     <div style="font-size:48px;margin-bottom:16px">&#127973;</div>
     <h2 style="font-size:20px;font-weight:700;color:#050D1F;margin-bottom:10px">Your account is ready!</h2>
-    <p style="font-size:13px;color:#6B7280;line-height:1.7">We emailed you a confirmation with the plan we recommend. Sign in with the email and password you just created to choose a plan and start using CareVoy.<br><br><a href="https://partners.carevoy.co" style="display:inline-block;background:#050D1F;color:#00C2A8;padding:12px 24px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none">Sign in</a><br><br>Questions? Email us at <a href="mailto:partners@carevoy.co" style="color:#00C2A8;font-weight:600">partners@carevoy.co</a></p>
+    <p id="successSenior" hidden style="font-size:13px;color:#6B7280;line-height:1.7;margin-bottom:14px">Registration is free and there is no obligation to subscribe. We'll review your answers and email you a recommended plan and pricing, usually within one business day.</p>
+    <p id="successStd" style="font-size:13px;color:#6B7280;line-height:1.7">We emailed you a confirmation with the plan we recommend. Sign in with the email and password you just created to choose a plan and start using CareVoy.<br><br><a href="https://partners.carevoy.co" style="display:inline-block;background:#050D1F;color:#00C2A8;padding:12px 24px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none">Sign in</a><br><br>Questions? Email us at <a href="mailto:partners@carevoy.co" style="color:#00C2A8;font-weight:600">partners@carevoy.co</a></p>
   </div>
 
   <script>
@@ -499,6 +500,8 @@
             senior_living: senior ? seniorAnswers() : undefined
           });
 
+        document.getElementById('successSenior').hidden = !senior;
+        document.getElementById('successStd').hidden = senior;
         document.getElementById('formCard').style.display = 'none';
         document.getElementById('successCard').style.display = 'block';
       } catch(e) {
