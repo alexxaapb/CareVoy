@@ -104,10 +104,10 @@ alter table public.patient_contacts enable row level security;
 
 -- 4. Rides carry the resident link and a snapshot of what the driver needs --------------------
 alter table public.rides
-  add column if not exists resident_id uuid references public.patients(id) on delete set null,
+  add column if not exists resident_id uuid,  -- no FK on purpose: a second rides->patients FK makes patients(...) embeds ambiguous
   add column if not exists pickup_instructions text,
   add column if not exists escort_required boolean not null default false,
-  add column if not exists preferred_nemt_partner_id uuid references public.nemt_partners(id) on delete set null;
+  add column if not exists preferred_nemt_partner_id uuid;  -- no FK on purpose (rides already links nemt_partners via nemt_partner_id)
 create index if not exists rides_resident_idx on public.rides (resident_id) where resident_id is not null;
 
 -- 5. Family notifications extend the existing notifications table -----------------------------
