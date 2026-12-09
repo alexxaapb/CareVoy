@@ -103,7 +103,7 @@ export default function LoginScreen() {
             />
             <Text style={styles.brandWord}>CareVoy</Text>
             <Text style={styles.tagline}>
-              Medical rides. HSA/FSA. Simplified.
+              Healthcare transportation coordination.
             </Text>
           </View>
 
