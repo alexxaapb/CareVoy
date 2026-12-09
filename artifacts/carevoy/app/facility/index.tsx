@@ -1,1 +1,1 @@
-export { default } from "../coordinator/index";
+export { default } from "../coordinator/dashboard";
