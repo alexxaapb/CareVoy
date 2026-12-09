@@ -34,11 +34,34 @@ function normalizePhone(input: string): string {
 
 export default function LoginScreen() {
   const router = useRouter();
-  const [step, setStep] = useState<"phone" | "code" | "booking-for">("phone");
+  const [step, setStep] = useState<"email" | "phone" | "code" | "booking-for">("email");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Facility staff and transportation partners sign in with the same email and password as the web portal.
+  // The root layout sends them to the right screen once signed in.
+  const signInWithEmail = async () => {
+    setError(null); setNotice(null);
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) { setError("Enter a valid email address"); return; }
+    if (!password) { setError("Enter your password"); return; }
+    setLoading(true);
+    const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+    setLoading(false);
+    if (err) setError(err.message === "Invalid login credentials" ? "That email and password don't match. Try again or reset your password." : err.message);
+  };
+  const resetPassword = async () => {
+    setError(null); setNotice(null);
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) { setError("Enter your email above first"); return; }
+    setLoading(true);
+    await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: "https://partners.carevoy.co" });
+    setLoading(false);
+    setNotice("If that email has an account, we sent a link to reset your password.");
+  };
 
   const sendCode = async () => {
     setError(null);
@@ -103,11 +126,62 @@ export default function LoginScreen() {
             />
             <Text style={styles.brandWord}>CareVoy</Text>
             <Text style={styles.tagline}>
-              Healthcare transportation coordination.
+              Healthcare Transportation Coordination
             </Text>
           </View>
 
           <View style={styles.form}>
+            {step === "email" && (
+              <>
+                <Text style={styles.label}>Email</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="you@yourfacility.org"
+                  placeholderTextColor={MUTED}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoComplete="email"
+                  textContentType="username"
+                  accessibilityLabel="Email"
+                  value={email}
+                  onChangeText={setEmail}
+                  editable={!loading}
+                />
+                <Text style={styles.label}>Password</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Your password"
+                  placeholderTextColor={MUTED}
+                  secureTextEntry
+                  autoCapitalize="none"
+                  autoComplete="password"
+                  textContentType="password"
+                  accessibilityLabel="Password"
+                  value={password}
+                  onChangeText={setPassword}
+                  onSubmitEditing={signInWithEmail}
+                  editable={!loading}
+                />
+                {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+                {notice ? <Text accessibilityRole="alert" style={[styles.hint, { marginTop: 0, marginBottom: 10 }]}>{notice}</Text> : null}
+                <Pressable
+                  accessibilityRole="button"
+                  style={({ pressed }) => [styles.button, (loading || pressed) && styles.buttonPressed]}
+                  onPress={signInWithEmail}
+                  disabled={loading}
+                >
+                  {loading ? <ActivityIndicator color={NAVY} /> : <Text style={styles.buttonText}>Sign In</Text>}
+                </Pressable>
+                <Pressable accessibilityRole="button" onPress={resetPassword} disabled={loading} style={{ minHeight: 44, justifyContent: "center" }}>
+                  <Text style={styles.link}>Forgot password?</Text>
+                </Pressable>
+                <Text style={styles.hint}>For facility staff and transportation partners. Use the same email and password as the web portal.</Text>
+                <Pressable accessibilityRole="button" onPress={() => { setStep("phone"); setError(null); setNotice(null); }} style={{ minHeight: 44, justifyContent: "center", marginTop: 8 }}>
+                  <Text style={styles.footerLink}>Patient or family member? Sign in with your phone number</Text>
+                </Pressable>
+              </>
+            )}
+
             {step === "phone" && (
               <>
                 <Text style={styles.label}>Phone number</Text>
@@ -132,6 +206,9 @@ export default function LoginScreen() {
                 <Text style={styles.hint}>
                   We&apos;ll text you a 6-digit code to verify your number.
                 </Text>
+                <Pressable accessibilityRole="button" onPress={() => { setStep("email"); setError(null); }} style={{ minHeight: 44, justifyContent: "center", marginTop: 8 }}>
+                  <Text style={styles.footerLink}>Facility staff or transportation partner? Sign in with email</Text>
+                </Pressable>
                 <Text
                   style={{
                     color: MUTED,
