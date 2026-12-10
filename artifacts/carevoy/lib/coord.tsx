@@ -69,7 +69,7 @@ export function fmtWhen(r: Ride) {
 }
 export const rideDate = (r: Ride) => new Date(r.pickup_time ?? r.surgery_date ?? 0);
 
-type Coord = { name: string; hospitalId: string | null; hospitalName: string };
+type Coord = { name: string; hospitalId: string | null; hospitalName: string; hospitalCity: string | null; hospitalState: string | null };
 export function useCoordinator() {
   const [coord, setCoord] = useState<Coord | null>(null);
   const [rides, setRides] = useState<Ride[]>([]);
@@ -81,10 +81,10 @@ export function useCoordinator() {
       const { data: u } = await supabase.auth.getUser();
       const uid = u.user?.id;
       if (!uid) return;
-      const { data: c } = await supabase.from("hospital_coordinators").select("full_name, hospital_id, hospitals(name)").eq("id", uid).maybeSingle();
+      const { data: c } = await supabase.from("hospital_coordinators").select("full_name, hospital_id, hospitals(name, city, state)").eq("id", uid).maybeSingle();
       const row = c as any;
       const hid: string | null = row?.hospital_id ?? null;
-      setCoord({ name: row?.full_name || (u.user?.email ?? "").split("@")[0] || "there", hospitalId: hid, hospitalName: row?.hospitals?.name ?? "Your facility" });
+      setCoord({ name: row?.full_name || (u.user?.email ?? "").split("@")[0] || "there", hospitalId: hid, hospitalName: row?.hospitals?.name ?? "Your facility", hospitalCity: row?.hospitals?.city ?? null, hospitalState: row?.hospitals?.state ?? null });
       if (!hid) { setRides([]); return; }
       const since = new Date(Date.now() - 45 * 86400000).toISOString().slice(0, 10);
       const { data, error: e } = await supabase.from("rides")
@@ -144,3 +144,16 @@ export const s = StyleSheet.create({
   body: { fontFamily: "Inter_400Regular", fontSize: 13, color: C.muted, lineHeight: 18 },
   name: { fontFamily: "Inter_600SemiBold", fontSize: 15, color: C.navy },
 });
+
+// ---------- people (built from rides, same idea as the portal's My Patients) ----------
+export type Person = { key: string; name: string; email: string | null; phone: string | null; latest: Ride; hasProfile: boolean; resident_id: string | null };
+export function peopleFrom(rides: Ride[]): Person[] {
+  const map = new Map<string, Person>();
+  for (const r of rides) {
+    const key = (r.contact_email || r.patient_id || rideName(r)).toLowerCase();
+    const cur = map.get(key);
+    if (!cur) map.set(key, { key, name: rideName(r), email: r.contact_email, phone: ridePhone(r), latest: r, hasProfile: !!r.resident_id, resident_id: r.resident_id });
+    else { cur.hasProfile = cur.hasProfile || !!r.resident_id; cur.resident_id = cur.resident_id || r.resident_id; if (+rideDate(r) > +rideDate(cur.latest)) cur.latest = r; }
+  }
+  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
