@@ -29,6 +29,11 @@ export default function More() {
           </View>
         </Card>
         <Card>
+          <Text accessibilityRole="header" style={s.h2}>Calendar and new rides</Text>
+          <Text style={[s.body, { marginVertical: 6 }]}>See the week at a glance or request a ride for a patient.</Text>
+          <View style={{ gap: 8 }}><Btn label="Open calendar" icon="calendar" kind="ghost" onPress={() => router.push("/coordinator/calendar")} /><Btn label="Request a ride" icon="plus" kind="ghost" onPress={() => router.push("/coordinator/request")} /></View>
+        </Card>
+        <Card>
           <Text accessibilityRole="header" style={s.h2}>Full dashboard</Text>
           <Text style={[s.body, { marginVertical: 6 }]}>Reports, bulk actions and the complete ride table.</Text>
           <Btn label="Open full dashboard" icon="grid" kind="ghost" onPress={() => router.push("/coordinator/dashboard")} />

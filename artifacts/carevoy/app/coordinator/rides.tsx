@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { C, Card, ErrorNote, Pill, ScreenHeader, STATUS_LABEL, fmtWhen, rideDate, rideName, s, statusTone, useCoordinator } from "../../lib/coord";
+import { Btn, C, Card, ErrorNote, Pill, ScreenHeader, STATUS_LABEL, fmtWhen, rideDate, rideName, s, statusTone, useCoordinator } from "../../lib/coord";
 
 const FILTERS = [["today", "Today"], ["upcoming", "Upcoming"], ["action", "Needs action"], ["done", "Completed"]] as const;
 
@@ -21,7 +21,7 @@ export default function Rides() {
   }).sort((a, b) => (filter === "done" ? +rideDate(b) - +rideDate(a) : +rideDate(a) - +rideDate(b)));
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={["top"]}>
-      <ScreenHeader title="Rides" />
+      <ScreenHeader title="Rides" right={<View style={{ flexDirection: "row", gap: 8 }}><Btn label="Calendar" icon="calendar" kind="ghost" onPress={() => router.push("/coordinator/calendar")} /><Btn label="Request" icon="plus" kind="teal" onPress={() => router.push("/coordinator/request")} /></View>} />
       <View accessibilityRole="tablist" style={{ flexDirection: "row", gap: 8, paddingHorizontal: 20, paddingBottom: 10, flexWrap: "wrap" }}>
         {FILTERS.map(([k, label]) => (
           <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: filter === k }} onPress={() => setFilter(k)}

@@ -20,6 +20,8 @@ export default function CoordinatorLayout() {
       <Tabs.Screen name="patients" options={tab("Patients", "users")} />
       <Tabs.Screen name="more" options={tab("More", "more-horizontal")} />
       <Tabs.Screen name="dashboard" options={{ href: null }} />
+      <Tabs.Screen name="calendar" options={{ href: null }} />
+      <Tabs.Screen name="request" options={{ href: null }} />
       <Tabs.Screen name="ride/[id]" options={{ href: null }} />
       <Tabs.Screen name="resident/[id]" options={{ href: null }} />
     </Tabs>
