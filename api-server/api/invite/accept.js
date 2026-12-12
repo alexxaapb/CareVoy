@@ -1,4 +1,5 @@
 const { adminClient, getCaller, internalHeaders } = require('../../lib/security');
+const { API_BASE } = require('../../lib/config');
 
 const supabase = adminClient();
 
@@ -101,7 +102,7 @@ module.exports = async function handler(req, res) {
 
     // Send welcome email
     try {
-      await fetch('https://care-voy-api-server.vercel.app/api/notify/send', {
+      await fetch(API_BASE + '/api/notify/send', {
         method: 'POST', headers: internalHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ type: 'welcome', to: email, data: { full_name, role } })
       });

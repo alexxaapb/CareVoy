@@ -17,7 +17,7 @@
 const { escHtml } = require('./security');
 const { sendSms, configured: smsConfigured, tzForState } = require('./sms');
 
-const API_HOST = 'https://care-voy-api-server.vercel.app';
+const { API_BASE: API_HOST } = require('./config');
 const MAX_AGE_MS = 6 * 3600 * 1000; // an update older than this is stale; don't send it
 const EVENT_PREF = {
   ride_confirmed: 'notify_confirmation',

@@ -1,6 +1,7 @@
 const { createClient } = require('@supabase/supabase-js');
 const ws = require('ws');
 const { isInternal, getCaller, internalHeaders } = require('../../lib/security');
+const { API_BASE } = require('../../lib/config');
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -28,7 +29,7 @@ module.exports = async function handler(req, res) {
       for (const cd of coords) {
         if (cd.email) {
           try {
-            await fetch('https://care-voy-api-server.vercel.app/api/notify/send', {
+            await fetch(API_BASE + '/api/notify/send', {
               method: 'POST', headers: internalHeaders({ 'Content-Type': 'application/json' }),
               body: JSON.stringify({ type: 'welcome', to: cd.email, data: { full_name: cd.full_name, role: 'coordinator' } })
             });
@@ -44,7 +45,7 @@ module.exports = async function handler(req, res) {
       for (const st of staff) {
         if (st.email) {
           try {
-            await fetch('https://care-voy-api-server.vercel.app/api/notify/send', {
+            await fetch(API_BASE + '/api/notify/send', {
               method: 'POST', headers: internalHeaders({ 'Content-Type': 'application/json' }),
               body: JSON.stringify({ type: 'welcome', to: st.email, data: { full_name: st.full_name, role: 'nemt' } })
             });

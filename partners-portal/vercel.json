@@ -53,6 +53,10 @@
       "dest": "/patients.html"
     },
     {
+      "src": "/env.js",
+      "dest": "/env.js"
+    },
+    {
       "src": "/email-logo-mark.png",
       "dest": "/email-logo-mark.png"
     },

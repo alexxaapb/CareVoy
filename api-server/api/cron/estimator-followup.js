@@ -4,6 +4,7 @@
 // not reminded yet. Sends each one reminder (with a link that reopens their numbers and an
 // unsubscribe link), then emails partners@carevoy.co one list. CRON_SECRET bearer auth.
 const { adminClient, escHtml } = require('../../lib/security');
+const { API_BASE } = require('../../lib/config');
 
 module.exports = async function handler(req, res) {
   const auth = req.headers['authorization'] || '';
@@ -27,7 +28,7 @@ module.exports = async function handler(req, res) {
       // Mark first so a failure can never cause a repeat email.
       await sb.from('estimator_leads').update({ reminded_at: new Date().toISOString() }).eq('id', l.id);
       const resume = 'https://partners.carevoy.co/estimator?r=' + l.token;
-      const unsub = 'https://care-voy-api-server.vercel.app/api/public/estimator-unsubscribe?token=' + l.token;
+      const unsub = API_BASE + '/api/public/estimator-unsubscribe?token=' + l.token;
       const r = await send({
         to: [l.email], reply_to: 'partners@carevoy.co', subject: 'Finish your CareVoy Ride Opportunity Snapshot',
         html: shell('<h2 style="color:#060D1F;font-size:18px;margin:0 0 12px">Your snapshot is almost done</h2><p style="color:#374151;font-size:14px;line-height:1.6">You started a Ride Opportunity Snapshot yesterday. Your numbers are saved. Pick up where you left off and press Send, and we will follow up within two business days.</p><a href="' + escHtml(resume) + '" style="display:inline-block;background:#060D1F;color:#00C2A8;padding:12px 24px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none">Finish my snapshot</a><p style="color:#9CA3AF;font-size:12px;margin-top:24px">This is the only reminder we will send. <a href="' + escHtml(unsub) + '" style="color:#9CA3AF">Unsubscribe</a> &middot; CareVoy, partners@carevoy.co</p>'),

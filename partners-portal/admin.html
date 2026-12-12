@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+<script src="/env.js"></script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDI0IDEwMjQiPjxyZWN0IHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiIGZpbGw9IiMwNjBEMUYiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMjAuMzQgNjkxLjk1KSBzY2FsZSgwLjUwOTEgLTAuNTA5MSkiPjxwYXRoIGQ9Ik0zODMgNzEyUTUxNSA3MTIgNjA1LjAgNjQxLjVRNjk1IDU3MSA3MjEgNDUwSDUxMFE0OTEgNDkwIDQ1Ny41IDUxMS4wUTQyNCA1MzIgMzgwIDUzMlEzMTIgNTMyIDI3MS41IDQ4My41UTIzMSA0MzUgMjMxIDM1NFEyMzEgMjcyIDI3MS41IDIyMy41UTMxMiAxNzUgMzgwIDE3NVE0MjQgMTc1IDQ1Ny41IDE5Ni4wUTQ5MSAyMTcgNTEwIDI1N0g3MjFRNjk1IDEzNiA2MDUuMCA2NS41UTUxNSAtNSAzODMgLTVRMjc5IC01IDE5OS4wIDQwLjVRMTE5IDg2IDc1LjUgMTY3LjVRMzIgMjQ5IDMyIDM1NFEzMiA0NTggNzUuNSA1MzkuNVExMTkgNjIxIDE5OS4wIDY2Ni41UTI3OSA3MTIgMzgzIDcxMloiIGZpbGw9IiNGRkZGRkYiLz48L2c+PHBhdGggZD0iTSA3NTguMjAgNTU1LjQxIEEgMjUwIDI1MCAwIDEgMSA3NTguMjAgNDY4LjU5IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMEMyQTgiIHN0cm9rZS13aWR0aD0iMjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9Ijc1OC4yMCIgY3k9IjU1NS40MSIgcj0iMTciIGZpbGw9IiNGNUE2MjMiLz48Y2lyY2xlIGN4PSI3NTguMjAiIGN5PSI0NjguNTkiIHI9IjE3IiBmaWxsPSIjRjVBNjIzIi8+PC9zdmc+">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -574,9 +575,9 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  const SUPA_URL = 'https://byflpckbjjumxxjxoplk.supabase.co';
-  const SUPA_KEY = 'sb_publishable_z2cTzmjGH3njGM1pGqEV7g_h2ys8C0H';
-  const API = 'https://care-voy-api-server.vercel.app';
+  const SUPA_URL = CV_ENV.supa;
+  const SUPA_KEY = CV_ENV.key;
+  const API = CV_ENV.api;
 
   let token = localStorage.getItem('cv_admin_token') || sessionStorage.getItem('cv_admin_token');
   if (!token) { window.location.href = '/'; }
@@ -1037,8 +1038,8 @@
     var ids = Array.from(window._selectedFacilityIds);
     if (!ids.length) return;
     if (!confirm('Set ' + ids.length + ' facilit' + (ids.length>1?'ies':'y') + ' to Inactive?')) return;
-    var _SUPA = 'https://byflpckbjjumxxjxoplk.supabase.co';
-    var _KEY  = 'sb_publishable_z2cTzmjGH3njGM1pGqEV7g_h2ys8C0H';
+    var _SUPA = CV_ENV.supa;
+    var _KEY  = CV_ENV.key;
     var _tk   = localStorage.getItem('cv_admin_token') || sessionStorage.getItem('cv_admin_token') || '';
     var _H    = { 'apikey': _KEY, 'Authorization': 'Bearer ' + _tk, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' };
     try {
@@ -1054,8 +1055,8 @@
     var ids = Array.from(window._selectedFacilityIds);
     if (!ids.length) return;
     if (!confirm('Permanently delete ' + ids.length + ' facilit' + (ids.length>1?'ies':'y') + '? This cannot be undone.')) return;
-    var _SUPA = 'https://byflpckbjjumxxjxoplk.supabase.co';
-    var _KEY  = 'sb_publishable_z2cTzmjGH3njGM1pGqEV7g_h2ys8C0H';
+    var _SUPA = CV_ENV.supa;
+    var _KEY  = CV_ENV.key;
     var _tk   = localStorage.getItem('cv_admin_token') || sessionStorage.getItem('cv_admin_token') || '';
     var _H    = { 'apikey': _KEY, 'Authorization': 'Bearer ' + _tk, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' };
     try {
@@ -1240,8 +1241,8 @@
   }
 
   async function toggleFacilityActive(facilityId, newActive) {
-    var _SUPA = 'https://byflpckbjjumxxjxoplk.supabase.co';
-    var _KEY  = 'sb_publishable_z2cTzmjGH3njGM1pGqEV7g_h2ys8C0H';
+    var _SUPA = CV_ENV.supa;
+    var _KEY  = CV_ENV.key;
     var _tk   = localStorage.getItem('cv_admin_token') || sessionStorage.getItem('cv_admin_token') || '';
     var _H    = { 'apikey': _KEY, 'Authorization': 'Bearer ' + _tk, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' };
     try {
@@ -1318,8 +1319,8 @@
     var ids = Array.from(window._selectedNemtIds);
     if (!ids.length) return;
     if (!confirm('Deactivate ' + ids.length + ' partner' + (ids.length>1?'s':'') + '?')) return;
-    var _SUPA = 'https://byflpckbjjumxxjxoplk.supabase.co';
-    var _KEY  = 'sb_publishable_z2cTzmjGH3njGM1pGqEV7g_h2ys8C0H';
+    var _SUPA = CV_ENV.supa;
+    var _KEY  = CV_ENV.key;
     var _tk   = localStorage.getItem('cv_admin_token') || sessionStorage.getItem('cv_admin_token') || '';
     var _H    = { 'apikey': _KEY, 'Authorization': 'Bearer ' + _tk, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' };
     try {
@@ -1335,8 +1336,8 @@
     var ids = Array.from(window._selectedNemtIds);
     if (!ids.length) return;
     if (!confirm('Permanently delete ' + ids.length + ' partner' + (ids.length>1?'s':'') + '? This cannot be undone.')) return;
-    var _SUPA = 'https://byflpckbjjumxxjxoplk.supabase.co';
-    var _KEY  = 'sb_publishable_z2cTzmjGH3njGM1pGqEV7g_h2ys8C0H';
+    var _SUPA = CV_ENV.supa;
+    var _KEY  = CV_ENV.key;
     var _tk   = localStorage.getItem('cv_admin_token') || sessionStorage.getItem('cv_admin_token') || '';
     var _H    = { 'apikey': _KEY, 'Authorization': 'Bearer ' + _tk, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' };
     try {
@@ -1393,8 +1394,8 @@
   }
 
   async function toggleNemtActive(partnerId, newActive) {
-    var _SUPA = 'https://byflpckbjjumxxjxoplk.supabase.co';
-    var _KEY  = 'sb_publishable_z2cTzmjGH3njGM1pGqEV7g_h2ys8C0H';
+    var _SUPA = CV_ENV.supa;
+    var _KEY  = CV_ENV.key;
     var _tk   = localStorage.getItem('cv_admin_token') || sessionStorage.getItem('cv_admin_token') || '';
     var _H    = { 'apikey': _KEY, 'Authorization': 'Bearer ' + _tk, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' };
     try {
@@ -1413,8 +1414,8 @@
 
   async function deleteNemtPartner(partnerId) {
     if (!confirm('Permanently delete this NEMT partner? This cannot be undone.')) return;
-    var _SUPA = 'https://byflpckbjjumxxjxoplk.supabase.co';
-    var _KEY  = 'sb_publishable_z2cTzmjGH3njGM1pGqEV7g_h2ys8C0H';
+    var _SUPA = CV_ENV.supa;
+    var _KEY  = CV_ENV.key;
     var _tk   = localStorage.getItem('cv_admin_token') || sessionStorage.getItem('cv_admin_token') || '';
     var _H    = { 'apikey': _KEY, 'Authorization': 'Bearer ' + _tk, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' };
     try {
@@ -1641,7 +1642,7 @@
     var ok = 0, failed = 0;
     for (var i = 0; i < picked.length; i++) {
       try {
-        var resp = await fetch('https://care-voy-api-server.vercel.app/api/auth/delete-user', {
+        var resp = await fetch(CV_ENV.api + '/api/auth/delete-user', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
           body: JSON.stringify({ user_id: picked[i].dataset.id, patient_email: picked[i].dataset.email })
@@ -1661,7 +1662,7 @@
     var ok = 0, failed = 0;
     for (var i = 0; i < picked.length; i++) {
       try {
-        var resp = await fetch('https://care-voy-api-server.vercel.app/api/rides/update-status', {
+        var resp = await fetch(CV_ENV.api + '/api/rides/update-status', {
           method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
           body: JSON.stringify({ ride_id: picked[i].dataset.id, action: 'delete' })
         });
@@ -1677,7 +1678,7 @@
   async function adminDeleteRide(rideId) {
   if (!confirm('Delete this ride permanently?')) return;
   try {
-    var resp = await fetch('https://care-voy-api-server.vercel.app/api/rides/update-status', {
+    var resp = await fetch(CV_ENV.api + '/api/rides/update-status', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
       body: JSON.stringify({ ride_id: rideId, action: 'delete' })
     });
@@ -1691,7 +1692,7 @@
 async function deletePatient(patientId, patientEmail) {
   if (!confirm('Remove this patient permanently? This cannot be undone.')) return;
   try {
-    var resp = await fetch('https://care-voy-api-server.vercel.app/api/auth/delete-user', {
+    var resp = await fetch(CV_ENV.api + '/api/auth/delete-user', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
       body: JSON.stringify({ user_id: patientId, patient_email: patientEmail })
@@ -1960,8 +1961,8 @@ function closeCVRideDetail() { document.getElementById('cvRideDetailModal').styl
 
 <script>
 (function(){
-  var SU = 'https://byflpckbjjumxxjxoplk.supabase.co';
-  var SK = 'sb_publishable_z2cTzmjGH3njGM1pGqEV7g_h2ys8C0H';
+  var SU = CV_ENV.supa;
+  var SK = CV_ENV.key;
   var tk = localStorage.getItem('cv_admin_token') || sessionStorage.getItem('cv_admin_token');
   if (!tk) return;
   var hdr = { 'apikey': SK, 'Authorization': 'Bearer ' + tk };
@@ -2074,7 +2075,7 @@ function closeCVRideDetail() { document.getElementById('cvRideDetailModal').styl
     if (email) {
       var emailOk = false, emailErr = '';
       try {
-        var er = await fetch('https://care-voy-api-server.vercel.app/api/notify/partner-approved', {
+        var er = await fetch(CV_ENV.api + '/api/notify/partner-approved', {
           method: 'POST',
           headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token},
           body: JSON.stringify({email: email, name: name, type: type})
@@ -2101,7 +2102,7 @@ function closeCVRideDetail() { document.getElementById('cvRideDetailModal').styl
       body: JSON.stringify({active: false, pending_review: false})
     });
     alert(name + ' declined.');
-    if (email) { fetch('https://care-voy-api-server.vercel.app/api/notify/partner-declined', {method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer ' + token},body:JSON.stringify({email:email,name:name,type:type})}).catch(function(){}); }
+    if (email) { fetch(CV_ENV.api + '/api/notify/partner-declined', {method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer ' + token},body:JSON.stringify({email:email,name:name,type:type})}).catch(function(){}); }
     document.getElementById('rideDetailModal').style.display = 'none';
     location.reload();
   }

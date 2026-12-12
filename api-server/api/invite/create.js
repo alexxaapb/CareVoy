@@ -57,7 +57,7 @@ module.exports = async function handler(req, res) {
 
     if (error) throw error;
 
-    const inviteUrl = `https://partners.carevoy.co/invite?token=${inviteToken}`;
+    const inviteUrl = `${require('../../lib/config').PORTAL_URL}/invite?token=${inviteToken}`;
     
     return res.status(200).json({ 
       invite_url: inviteUrl,
