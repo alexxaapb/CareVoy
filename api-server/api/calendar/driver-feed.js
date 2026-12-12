@@ -8,7 +8,8 @@ const crypto = require('crypto');
 const { getCaller, adminClient } = require('../../lib/security');
 
 const LIVE = ['assigned', 'en_route', 'in_progress', 'arrived'];
-const BASE = 'https://care-voy-api-server.vercel.app/api/calendar/driver-feed';
+const { API_BASE } = require('../../lib/config');
+const BASE = API_BASE + '/api/calendar/driver-feed';
 
 function esc(s) { return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
 function fold(line) {

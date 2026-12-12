@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/env.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Help make rides to appointments easier | CareVoy</title>
@@ -160,7 +161,7 @@
 
 <script>
 (function () {
-  var API = 'https://care-voy-api-server.vercel.app';
+  var API = CV_ENV.api;
   var $ = function (id) { return document.getElementById(id); };
   var loc = (new URLSearchParams(location.search).get('loc') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60);
   var MSG = $('msg').textContent;

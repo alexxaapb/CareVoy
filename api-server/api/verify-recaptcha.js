@@ -2,7 +2,7 @@ const { adminClient } = require('../lib/security');
 const { hit, clientIp } = require('../lib/ratelimit');
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', 'https://partners.carevoy.co');
+  res.setHeader('Access-Control-Allow-Origin', require('../lib/config').PORTAL_URL);
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 

@@ -40,6 +40,25 @@
       "ios": {
         "simulator": true
       }
+    },
+    "staging": {
+      "distribution": "internal",
+      "channel": "staging",
+      "ios": {
+        "simulator": false,
+        "image": "latest"
+      },
+      "env": {
+        "APP_VARIANT": "staging",
+        "NPM_CONFIG_FROZEN_LOCKFILE": "false",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://YOUR-STAGING-PROJECT-REF.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "YOUR-STAGING-PUBLISHABLE-KEY",
+        "EXPO_PUBLIC_DOMAIN": "staging.carevoy.co",
+        "EXPO_PUBLIC_API_URL": "https://YOUR-STAGING-API.vercel.app",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true",
+        "SENTRY_ALLOW_FAILURE": "true",
+        "SENTRY_SKIP_AUTO_RELEASE": "true"
+      }
     }
   },
   "submit": {

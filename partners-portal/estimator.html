@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/env.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CareVoy Ride Opportunity Snapshot</title>
@@ -172,7 +173,7 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var ids = ['appts', 'p_comm', 'p_mcare', 'p_mcaid', 'p_self', 'need', 'facility', 'visits', 'cname', 'cemail'];
-  var API = 'https://care-voy-api-server.vercel.app';
+  var API = CV_ENV.api;
   // A facility qualifies at this many likely rides per month. Keep in sync with api-server/api/public/estimator-submit.js.
   var QUALIFY_PER_MONTH = 20;
   function planFor(m) {

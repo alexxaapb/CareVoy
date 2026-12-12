@@ -1,5 +1,6 @@
 const { createClient } = require('@supabase/supabase-js');
 const ws = require('ws');
+const { API_BASE } = require('../../lib/config');
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -28,7 +29,7 @@ module.exports = async function handler(req, res) {
     if (error) return res.status(500).json({ error: error.message });
     if (!rides || !rides.length) return res.status(200).json({ success: true, reminded: 0 });
 
-    const baseUrl = process.env.VERCEL_URL ? 'https://' + process.env.VERCEL_URL : 'https://care-voy-api-server.vercel.app';
+    const baseUrl = process.env.VERCEL_URL ? 'https://' + process.env.VERCEL_URL : API_BASE;
     let remindedCount = 0;
 
     for (const ride of rides) {
